@@ -1,0 +1,71 @@
+{
+  "name": "Ticket Summary Agent",
+  "type": "CHATFLOW",
+  "description": "Summarizes long support threads into concise internal handoff notes.",
+  "flowData": {
+    "nodes": [
+      {
+        "id": "system-26",
+        "type": "customNode",
+        "data": {
+          "label": "System Prompt",
+          "category": "prompts",
+          "inputs": {
+            "systemMessage": "You are the Ticket Summary Agent. Summarizes long support threads into concise internal handoff notes. Always return practical, structured, high-quality output."
+          }
+        }
+      },
+      {
+        "id": "llm-26",
+        "type": "customNode",
+        "data": {
+          "label": "ChatOpenAI",
+          "category": "llm",
+          "inputs": {
+            "modelName": "gpt-4.1-mini",
+            "temperature": 0.3,
+            "apiKey": "{{OPENAI_API_KEY}}"
+          }
+        }
+      },
+      {
+        "id": "prompt-26",
+        "type": "customNode",
+        "data": {
+          "label": "User Input Template",
+          "category": "chains",
+          "inputs": {
+            "template": "Task: Summarizes long support threads into concise internal handoff notes.\n\nBusiness context: A small to midsize business wants fast, professional results.\n\nInput variables:\n- company\n- audience\n- offer\n- goal\n- extra_notes\n\nReturn markdown with: Summary, Deliverable, Recommendations."
+          }
+        }
+      },
+      {
+        "id": "output-26",
+        "type": "customNode",
+        "data": {
+          "label": "Output Parser",
+          "category": "output",
+          "inputs": {
+            "format": "markdown"
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "system-26",
+        "target": "llm-26"
+      },
+      {
+        "source": "prompt-26",
+        "target": "llm-26"
+      },
+      {
+        "source": "llm-26",
+        "target": "output-26"
+      }
+    ]
+  },
+  "deployed": false,
+  "isPublic": false
+}

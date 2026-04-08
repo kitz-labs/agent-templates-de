@@ -1,0 +1,71 @@
+{
+  "name": "Video Hook Agent",
+  "type": "CHATFLOW",
+  "description": "Generates high-performing video hooks and opening lines for ads and reels.",
+  "flowData": {
+    "nodes": [
+      {
+        "id": "system-5",
+        "type": "customNode",
+        "data": {
+          "label": "System Prompt",
+          "category": "prompts",
+          "inputs": {
+            "systemMessage": "You are the Video Hook Agent. Generates high-performing video hooks and opening lines for ads and reels. Always return practical, structured, high-quality output."
+          }
+        }
+      },
+      {
+        "id": "llm-5",
+        "type": "customNode",
+        "data": {
+          "label": "ChatOpenAI",
+          "category": "llm",
+          "inputs": {
+            "modelName": "gpt-4.1-mini",
+            "temperature": 0.3,
+            "apiKey": "{{OPENAI_API_KEY}}"
+          }
+        }
+      },
+      {
+        "id": "prompt-5",
+        "type": "customNode",
+        "data": {
+          "label": "User Input Template",
+          "category": "chains",
+          "inputs": {
+            "template": "Task: Generates high-performing video hooks and opening lines for ads and reels.\n\nBusiness context: A small to midsize business wants fast, professional results.\n\nInput variables:\n- company\n- audience\n- offer\n- goal\n- extra_notes\n\nReturn markdown with: Summary, Deliverable, Recommendations."
+          }
+        }
+      },
+      {
+        "id": "output-5",
+        "type": "customNode",
+        "data": {
+          "label": "Output Parser",
+          "category": "output",
+          "inputs": {
+            "format": "markdown"
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "system-5",
+        "target": "llm-5"
+      },
+      {
+        "source": "prompt-5",
+        "target": "llm-5"
+      },
+      {
+        "source": "llm-5",
+        "target": "output-5"
+      }
+    ]
+  },
+  "deployed": false,
+  "isPublic": false
+}

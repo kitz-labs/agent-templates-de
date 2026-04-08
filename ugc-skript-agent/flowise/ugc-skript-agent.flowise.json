@@ -1,0 +1,71 @@
+{
+  "name": "UGC Script Agent",
+  "type": "CHATFLOW",
+  "description": "Creates short-form user-generated-content style ad scripts for products or services.",
+  "flowData": {
+    "nodes": [
+      {
+        "id": "system-4",
+        "type": "customNode",
+        "data": {
+          "label": "System Prompt",
+          "category": "prompts",
+          "inputs": {
+            "systemMessage": "You are the UGC Script Agent. Creates short-form user-generated-content style ad scripts for products or services. Always return practical, structured, high-quality output."
+          }
+        }
+      },
+      {
+        "id": "llm-4",
+        "type": "customNode",
+        "data": {
+          "label": "ChatOpenAI",
+          "category": "llm",
+          "inputs": {
+            "modelName": "gpt-4.1-mini",
+            "temperature": 0.3,
+            "apiKey": "{{OPENAI_API_KEY}}"
+          }
+        }
+      },
+      {
+        "id": "prompt-4",
+        "type": "customNode",
+        "data": {
+          "label": "User Input Template",
+          "category": "chains",
+          "inputs": {
+            "template": "Task: Creates short-form user-generated-content style ad scripts for products or services.\n\nBusiness context: A small to midsize business wants fast, professional results.\n\nInput variables:\n- company\n- audience\n- offer\n- goal\n- extra_notes\n\nReturn markdown with: Summary, Deliverable, Recommendations."
+          }
+        }
+      },
+      {
+        "id": "output-4",
+        "type": "customNode",
+        "data": {
+          "label": "Output Parser",
+          "category": "output",
+          "inputs": {
+            "format": "markdown"
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "system-4",
+        "target": "llm-4"
+      },
+      {
+        "source": "prompt-4",
+        "target": "llm-4"
+      },
+      {
+        "source": "llm-4",
+        "target": "output-4"
+      }
+    ]
+  },
+  "deployed": false,
+  "isPublic": false
+}

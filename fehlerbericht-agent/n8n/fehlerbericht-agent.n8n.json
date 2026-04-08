@@ -1,0 +1,199 @@
+{
+  "name": "Bug Report Agent",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "028800b6-78ee-4be5-8862-135da1b7ab69",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "agent_slug",
+              "value": "bug-report-agent"
+            },
+            {
+              "name": "agent_title",
+              "value": "Bug Report Agent"
+            },
+            {
+              "name": "agent_description",
+              "value": "Strukturiert Fehlermeldungen in reproduzierbare Bug Reports für Dev-Teams."
+            },
+            {
+              "name": "system_prompt",
+              "value": "Du bist ein hochspezialisierter Business-Agent. Arbeite präzise, strukturiert, umsetzungsorientiert und ohne Halluzinationen. Nutze ausschließlich die bereitgestellten Eingaben. Wenn Daten fehlen oder unsicher sind, markiere sie explizit als offen. Antworte standardmäßig auf Deutsch, außer die Eingabe verlangt etwas anderes. Liefere Ergebnisse so, dass ein Team sie direkt weiterverwenden kann.\n\nRolle: Bug Report Agent. Aufgabe: Strukturiert Fehlermeldungen in reproduzierbare Bug Reports für Dev-Teams. Arbeite immer in diesem Output-Rahmen: Summary, Environment, Steps to reproduce, Expected result, Actual result, Severity, Developer notes."
+            },
+            {
+              "name": "task",
+              "value": "Wandle die Fehlermeldung in einen sauberen Bug Report um."
+            },
+            {
+              "name": "goal",
+              "value": "Schneller reproduzierbare Tickets für Entwickler erzeugen."
+            },
+            {
+              "name": "context",
+              "value": "Softwareprodukt mit Web-App, Login und Datei-Upload."
+            },
+            {
+              "name": "input_data",
+              "value": "{\n  \"reported_by\": \"Maria\",\n  \"environment\": \"Chrome 123 / macOS\",\n  \"issue\": \"Beim Hochladen einer PDF erscheint nach 5 Sekunden ein Timeout und die Datei wird nicht gespeichert.\",\n  \"frequency\": \"immer\",\n  \"severity_hint\": \"blockiert Nutzung\",\n  \"steps_observed\": [\n    \"Login\",\n    \"Projekt öffnen\",\n    \"Upload klicken\",\n    \"PDF auswählen\",\n    \"Fehler nach kurzer Zeit\"\n  ]\n}"
+            },
+            {
+              "name": "output_format",
+              "value": "Markdown mit klaren Überschriften und Bulletpoints"
+            },
+            {
+              "name": "output_schema",
+              "value": "\n- Summary\n- Environment\n- Steps to reproduce\n- Expected result\n- Actual result\n- Severity\n- Developer notes"
+            },
+            {
+              "name": "extra_rules",
+              "value": "Präzise und technisch brauchbar formulieren."
+            },
+            {
+              "name": "sample_customer_value",
+              "value": "Dieser Agent erstellt reproduzierbare Bug Reports."
+            }
+          ]
+        }
+      },
+      "id": "ef0a13f9-9302-4930-8c4a-57bd18d89135",
+      "name": "Set Agent Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const user_message = `Aufgabe: ${$json.task}\n\nZiel: ${$json.goal}\n\nKontext: ${$json.context}\n\nEingabedaten (JSON oder Text):\n${$json.input_data}\n\nErwartete Ausgabebausteine:\n${$json.output_schema}\n\nZusatzregeln:\n${$json.extra_rules}`;\n\nreturn [{\n  json: {\n    ...$json,\n    user_message,\n    import_note: 'Nach dem Import nur OPENAI_API_KEY bzw. HTTP Credential und optional OPENAI_MODEL anpassen.'\n  }\n}];"
+      },
+      "id": "bc176172-61bb-45ac-83ee-e93f51d7c4c5",
+      "name": "Build Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.OPENAI_API_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $env.OPENAI_MODEL || 'gpt-4.1', instructions: $json.system_prompt, input: $json.user_message }) }}",
+        "options": {}
+      },
+      "id": "a353cae7-218c-4e1a-957c-f27daa0a47e4",
+      "name": "Call OpenAI Responses API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json;\n                let text = '';\n                if (Array.isArray(body.output)) {\n                  for (const item of body.output) {\n                    if (Array.isArray(item.content)) {\n                      for (const c of item.content) {\n                        if (c.type === 'output_text' && c.text) text += c.text + '\n';\n                      }\n                    }\n                  }\n                }\n                return [{\n                  json: {\n                    agent: $('Set Agent Input').first().json.agent_title,\n                    result: text.trim(),\n                    raw_response: body\n                  }\n                }];"
+      },
+      "id": "7195a3f6-37b2-431d-92f5-eaf730b44318",
+      "name": "Extract Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        320
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Agent Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Agent Input": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt": {
+      "main": [
+        [
+          {
+            "node": "Call OpenAI Responses API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call OpenAI Responses API": {
+      "main": [
+        [
+          {
+            "node": "Extract Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "active": false,
+  "versionId": "92c34c32-8681-487c-b792-923c838e5e6a",
+  "id": "4a7c8995-1025-41a3-a0ba-3b82b4bbef27",
+  "tags": [
+    "ai",
+    "template",
+    "bug-report-agent"
+  ]
+}

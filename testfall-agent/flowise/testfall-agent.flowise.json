@@ -1,0 +1,71 @@
+{
+  "name": "QA Test Case Agent",
+  "type": "CHATFLOW",
+  "description": "Generates QA scenarios and test cases from a feature description.",
+  "flowData": {
+    "nodes": [
+      {
+        "id": "system-32",
+        "type": "customNode",
+        "data": {
+          "label": "System Prompt",
+          "category": "prompts",
+          "inputs": {
+            "systemMessage": "You are the QA Test Case Agent. Generates QA scenarios and test cases from a feature description. Always return practical, structured, high-quality output."
+          }
+        }
+      },
+      {
+        "id": "llm-32",
+        "type": "customNode",
+        "data": {
+          "label": "ChatOpenAI",
+          "category": "llm",
+          "inputs": {
+            "modelName": "gpt-4.1-mini",
+            "temperature": 0.3,
+            "apiKey": "{{OPENAI_API_KEY}}"
+          }
+        }
+      },
+      {
+        "id": "prompt-32",
+        "type": "customNode",
+        "data": {
+          "label": "User Input Template",
+          "category": "chains",
+          "inputs": {
+            "template": "Task: Generates QA scenarios and test cases from a feature description.\n\nBusiness context: A small to midsize business wants fast, professional results.\n\nInput variables:\n- company\n- audience\n- offer\n- goal\n- extra_notes\n\nReturn markdown with: Summary, Deliverable, Recommendations."
+          }
+        }
+      },
+      {
+        "id": "output-32",
+        "type": "customNode",
+        "data": {
+          "label": "Output Parser",
+          "category": "output",
+          "inputs": {
+            "format": "markdown"
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "system-32",
+        "target": "llm-32"
+      },
+      {
+        "source": "prompt-32",
+        "target": "llm-32"
+      },
+      {
+        "source": "llm-32",
+        "target": "output-32"
+      }
+    ]
+  },
+  "deployed": false,
+  "isPublic": false
+}

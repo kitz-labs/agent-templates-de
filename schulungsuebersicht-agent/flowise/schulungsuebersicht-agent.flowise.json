@@ -1,0 +1,71 @@
+{
+  "name": "Training Outline Agent",
+  "type": "CHATFLOW",
+  "description": "Creates structured internal or customer training outlines.",
+  "flowData": {
+    "nodes": [
+      {
+        "id": "system-35",
+        "type": "customNode",
+        "data": {
+          "label": "System Prompt",
+          "category": "prompts",
+          "inputs": {
+            "systemMessage": "You are the Training Outline Agent. Creates structured internal or customer training outlines. Always return practical, structured, high-quality output."
+          }
+        }
+      },
+      {
+        "id": "llm-35",
+        "type": "customNode",
+        "data": {
+          "label": "ChatOpenAI",
+          "category": "llm",
+          "inputs": {
+            "modelName": "gpt-4.1-mini",
+            "temperature": 0.3,
+            "apiKey": "{{OPENAI_API_KEY}}"
+          }
+        }
+      },
+      {
+        "id": "prompt-35",
+        "type": "customNode",
+        "data": {
+          "label": "User Input Template",
+          "category": "chains",
+          "inputs": {
+            "template": "Task: Creates structured internal or customer training outlines.\n\nBusiness context: A small to midsize business wants fast, professional results.\n\nInput variables:\n- company\n- audience\n- offer\n- goal\n- extra_notes\n\nReturn markdown with: Summary, Deliverable, Recommendations."
+          }
+        }
+      },
+      {
+        "id": "output-35",
+        "type": "customNode",
+        "data": {
+          "label": "Output Parser",
+          "category": "output",
+          "inputs": {
+            "format": "markdown"
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "system-35",
+        "target": "llm-35"
+      },
+      {
+        "source": "prompt-35",
+        "target": "llm-35"
+      },
+      {
+        "source": "llm-35",
+        "target": "output-35"
+      }
+    ]
+  },
+  "deployed": false,
+  "isPublic": false
+}

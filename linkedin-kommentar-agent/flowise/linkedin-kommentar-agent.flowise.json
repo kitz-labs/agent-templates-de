@@ -1,0 +1,71 @@
+{
+  "name": "LinkedIn Comment Agent",
+  "type": "CHATFLOW",
+  "description": "Writes strategic, non-spammy LinkedIn comments to build authority and engagement.",
+  "flowData": {
+    "nodes": [
+      {
+        "id": "system-3",
+        "type": "customNode",
+        "data": {
+          "label": "System Prompt",
+          "category": "prompts",
+          "inputs": {
+            "systemMessage": "You are the LinkedIn Comment Agent. Writes strategic, non-spammy LinkedIn comments to build authority and engagement. Always return practical, structured, high-quality output."
+          }
+        }
+      },
+      {
+        "id": "llm-3",
+        "type": "customNode",
+        "data": {
+          "label": "ChatOpenAI",
+          "category": "llm",
+          "inputs": {
+            "modelName": "gpt-4.1-mini",
+            "temperature": 0.3,
+            "apiKey": "{{OPENAI_API_KEY}}"
+          }
+        }
+      },
+      {
+        "id": "prompt-3",
+        "type": "customNode",
+        "data": {
+          "label": "User Input Template",
+          "category": "chains",
+          "inputs": {
+            "template": "Task: Writes strategic, non-spammy LinkedIn comments to build authority and engagement.\n\nBusiness context: A small to midsize business wants fast, professional results.\n\nInput variables:\n- company\n- audience\n- offer\n- goal\n- extra_notes\n\nReturn markdown with: Summary, Deliverable, Recommendations."
+          }
+        }
+      },
+      {
+        "id": "output-3",
+        "type": "customNode",
+        "data": {
+          "label": "Output Parser",
+          "category": "output",
+          "inputs": {
+            "format": "markdown"
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "system-3",
+        "target": "llm-3"
+      },
+      {
+        "source": "prompt-3",
+        "target": "llm-3"
+      },
+      {
+        "source": "llm-3",
+        "target": "output-3"
+      }
+    ]
+  },
+  "deployed": false,
+  "isPublic": false
+}

@@ -1,0 +1,71 @@
+{
+  "name": "Support Macro Agent",
+  "type": "CHATFLOW",
+  "description": "Generates support macros with clear resolution steps and empathy.",
+  "flowData": {
+    "nodes": [
+      {
+        "id": "system-25",
+        "type": "customNode",
+        "data": {
+          "label": "System Prompt",
+          "category": "prompts",
+          "inputs": {
+            "systemMessage": "You are the Support Macro Agent. Generates support macros with clear resolution steps and empathy. Always return practical, structured, high-quality output."
+          }
+        }
+      },
+      {
+        "id": "llm-25",
+        "type": "customNode",
+        "data": {
+          "label": "ChatOpenAI",
+          "category": "llm",
+          "inputs": {
+            "modelName": "gpt-4.1-mini",
+            "temperature": 0.3,
+            "apiKey": "{{OPENAI_API_KEY}}"
+          }
+        }
+      },
+      {
+        "id": "prompt-25",
+        "type": "customNode",
+        "data": {
+          "label": "User Input Template",
+          "category": "chains",
+          "inputs": {
+            "template": "Task: Generates support macros with clear resolution steps and empathy.\n\nBusiness context: A small to midsize business wants fast, professional results.\n\nInput variables:\n- company\n- audience\n- offer\n- goal\n- extra_notes\n\nReturn markdown with: Summary, Deliverable, Recommendations."
+          }
+        }
+      },
+      {
+        "id": "output-25",
+        "type": "customNode",
+        "data": {
+          "label": "Output Parser",
+          "category": "output",
+          "inputs": {
+            "format": "markdown"
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "system-25",
+        "target": "llm-25"
+      },
+      {
+        "source": "prompt-25",
+        "target": "llm-25"
+      },
+      {
+        "source": "llm-25",
+        "target": "output-25"
+      }
+    ]
+  },
+  "deployed": false,
+  "isPublic": false
+}

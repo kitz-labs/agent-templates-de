@@ -1,0 +1,71 @@
+{
+  "name": "CRM Enrichment Agent",
+  "type": "CHATFLOW",
+  "description": "Normalizes and enriches CRM records from raw lead notes.",
+  "flowData": {
+    "nodes": [
+      {
+        "id": "system-20",
+        "type": "customNode",
+        "data": {
+          "label": "System Prompt",
+          "category": "prompts",
+          "inputs": {
+            "systemMessage": "You are the CRM Enrichment Agent. Normalizes and enriches CRM records from raw lead notes. Always return practical, structured, high-quality output."
+          }
+        }
+      },
+      {
+        "id": "llm-20",
+        "type": "customNode",
+        "data": {
+          "label": "ChatOpenAI",
+          "category": "llm",
+          "inputs": {
+            "modelName": "gpt-4.1-mini",
+            "temperature": 0.3,
+            "apiKey": "{{OPENAI_API_KEY}}"
+          }
+        }
+      },
+      {
+        "id": "prompt-20",
+        "type": "customNode",
+        "data": {
+          "label": "User Input Template",
+          "category": "chains",
+          "inputs": {
+            "template": "Task: Normalizes and enriches CRM records from raw lead notes.\n\nBusiness context: A small to midsize business wants fast, professional results.\n\nInput variables:\n- company\n- audience\n- offer\n- goal\n- extra_notes\n\nReturn markdown with: Summary, Deliverable, Recommendations."
+          }
+        }
+      },
+      {
+        "id": "output-20",
+        "type": "customNode",
+        "data": {
+          "label": "Output Parser",
+          "category": "output",
+          "inputs": {
+            "format": "markdown"
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "system-20",
+        "target": "llm-20"
+      },
+      {
+        "source": "prompt-20",
+        "target": "llm-20"
+      },
+      {
+        "source": "llm-20",
+        "target": "output-20"
+      }
+    ]
+  },
+  "deployed": false,
+  "isPublic": false
+}

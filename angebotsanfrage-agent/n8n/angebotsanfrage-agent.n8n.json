@@ -1,0 +1,199 @@
+{
+  "name": "Quote Request Agent",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "61dbc4e4-9528-4eb0-ac2f-d12055b683eb",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "agent_slug",
+              "value": "quote-request-agent"
+            },
+            {
+              "name": "agent_title",
+              "value": "Quote Request Agent"
+            },
+            {
+              "name": "agent_description",
+              "value": "Wandelt Kundenanfragen in strukturierte Angebotsanfragen für interne Teams um."
+            },
+            {
+              "name": "system_prompt",
+              "value": "Du bist ein hochspezialisierter Business-Agent. Arbeite präzise, strukturiert, umsetzungsorientiert und ohne Halluzinationen. Nutze ausschließlich die bereitgestellten Eingaben. Wenn Daten fehlen oder unsicher sind, markiere sie explizit als offen. Antworte standardmäßig auf Deutsch, außer die Eingabe verlangt etwas anderes. Liefere Ergebnisse so, dass ein Team sie direkt weiterverwenden kann.\n\nRolle: Quote Request Agent. Aufgabe: Wandelt Kundenanfragen in strukturierte Angebotsanfragen für interne Teams um. Arbeite immer in diesem Output-Rahmen: Structured request summary, Known facts, Open questions, Assumed scope, Internal next action."
+            },
+            {
+              "name": "task",
+              "value": "Strukturiere die Anfrage so, dass Vertrieb oder Delivery sofort ein Angebot kalkulieren kann."
+            },
+            {
+              "name": "goal",
+              "value": "Aus unscharfen Kundenanfragen eine verwertbare Quote-Anfrage machen."
+            },
+            {
+              "name": "context",
+              "value": "Agentur oder Dienstleister mit individuellem Angebotsprozess."
+            },
+            {
+              "name": "input_data",
+              "value": "{\n  \"client\": \"Delta Services\",\n  \"request\": \"Wir möchten einen AI Agent für Support und Terminvereinbarung. Bitte schickt uns ein Angebot.\",\n  \"known_details\": [\n    \"ca. 500 Supportanfragen pro Monat\",\n    \"CRM vorhanden\",\n    \"Teams in DE und AT\"\n  ],\n  \"unknowns\": [\n    \"genaue Systeme\",\n    \"Projektbudget\",\n    \"Go-live Termin\"\n  ]\n}"
+            },
+            {
+              "name": "output_format",
+              "value": "Markdown mit klaren Überschriften und Bulletpoints"
+            },
+            {
+              "name": "output_schema",
+              "value": "\n- Structured request summary\n- Known facts\n- Open questions\n- Assumed scope\n- Internal next action"
+            },
+            {
+              "name": "extra_rules",
+              "value": "Offene Punkte klar trennen von bestätigten Fakten."
+            },
+            {
+              "name": "sample_customer_value",
+              "value": "Dieser Agent macht Angebotsanfragen intern sofort nutzbar."
+            }
+          ]
+        }
+      },
+      "id": "6e8a129a-54eb-436b-b10c-b503e377fd41",
+      "name": "Set Agent Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const user_message = `Aufgabe: ${$json.task}\n\nZiel: ${$json.goal}\n\nKontext: ${$json.context}\n\nEingabedaten (JSON oder Text):\n${$json.input_data}\n\nErwartete Ausgabebausteine:\n${$json.output_schema}\n\nZusatzregeln:\n${$json.extra_rules}`;\n\nreturn [{\n  json: {\n    ...$json,\n    user_message,\n    import_note: 'Nach dem Import nur OPENAI_API_KEY bzw. HTTP Credential und optional OPENAI_MODEL anpassen.'\n  }\n}];"
+      },
+      "id": "37e9ae1f-eef4-48c1-897d-32f6f9d8a58f",
+      "name": "Build Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.OPENAI_API_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $env.OPENAI_MODEL || 'gpt-4.1', instructions: $json.system_prompt, input: $json.user_message }) }}",
+        "options": {}
+      },
+      "id": "5e646d66-aaee-4a9a-93f6-e29735edb758",
+      "name": "Call OpenAI Responses API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json;\n                let text = '';\n                if (Array.isArray(body.output)) {\n                  for (const item of body.output) {\n                    if (Array.isArray(item.content)) {\n                      for (const c of item.content) {\n                        if (c.type === 'output_text' && c.text) text += c.text + '\n';\n                      }\n                    }\n                  }\n                }\n                return [{\n                  json: {\n                    agent: $('Set Agent Input').first().json.agent_title,\n                    result: text.trim(),\n                    raw_response: body\n                  }\n                }];"
+      },
+      "id": "dea9fbd5-f9b2-4ee2-8fde-9c2bddc3d2ec",
+      "name": "Extract Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        320
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Agent Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Agent Input": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt": {
+      "main": [
+        [
+          {
+            "node": "Call OpenAI Responses API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call OpenAI Responses API": {
+      "main": [
+        [
+          {
+            "node": "Extract Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "active": false,
+  "versionId": "ad998a7d-ff9b-4a6d-9c58-ae176c3faab7",
+  "id": "c27509e9-35d0-49d1-a61e-23e16c0f7c38",
+  "tags": [
+    "ai",
+    "template",
+    "quote-request-agent"
+  ]
+}

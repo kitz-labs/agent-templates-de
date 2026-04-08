@@ -1,0 +1,71 @@
+{
+  "name": "Renewal Risk Agent",
+  "type": "CHATFLOW",
+  "description": "Identifies churn or renewal risk factors from customer signals.",
+  "flowData": {
+    "nodes": [
+      {
+        "id": "system-22",
+        "type": "customNode",
+        "data": {
+          "label": "System Prompt",
+          "category": "prompts",
+          "inputs": {
+            "systemMessage": "You are the Renewal Risk Agent. Identifies churn or renewal risk factors from customer signals. Always return practical, structured, high-quality output."
+          }
+        }
+      },
+      {
+        "id": "llm-22",
+        "type": "customNode",
+        "data": {
+          "label": "ChatOpenAI",
+          "category": "llm",
+          "inputs": {
+            "modelName": "gpt-4.1-mini",
+            "temperature": 0.3,
+            "apiKey": "{{OPENAI_API_KEY}}"
+          }
+        }
+      },
+      {
+        "id": "prompt-22",
+        "type": "customNode",
+        "data": {
+          "label": "User Input Template",
+          "category": "chains",
+          "inputs": {
+            "template": "Task: Identifies churn or renewal risk factors from customer signals.\n\nBusiness context: A small to midsize business wants fast, professional results.\n\nInput variables:\n- company\n- audience\n- offer\n- goal\n- extra_notes\n\nReturn markdown with: Summary, Deliverable, Recommendations."
+          }
+        }
+      },
+      {
+        "id": "output-22",
+        "type": "customNode",
+        "data": {
+          "label": "Output Parser",
+          "category": "output",
+          "inputs": {
+            "format": "markdown"
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "system-22",
+        "target": "llm-22"
+      },
+      {
+        "source": "prompt-22",
+        "target": "llm-22"
+      },
+      {
+        "source": "llm-22",
+        "target": "output-22"
+      }
+    ]
+  },
+  "deployed": false,
+  "isPublic": false
+}

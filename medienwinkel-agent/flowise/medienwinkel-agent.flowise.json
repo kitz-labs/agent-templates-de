@@ -1,0 +1,71 @@
+{
+  "name": "Media Angle Agent",
+  "type": "CHATFLOW",
+  "description": "Finds strong news hooks and media angles from raw company updates.",
+  "flowData": {
+    "nodes": [
+      {
+        "id": "system-17",
+        "type": "customNode",
+        "data": {
+          "label": "System Prompt",
+          "category": "prompts",
+          "inputs": {
+            "systemMessage": "You are the Media Angle Agent. Finds strong news hooks and media angles from raw company updates. Always return practical, structured, high-quality output."
+          }
+        }
+      },
+      {
+        "id": "llm-17",
+        "type": "customNode",
+        "data": {
+          "label": "ChatOpenAI",
+          "category": "llm",
+          "inputs": {
+            "modelName": "gpt-4.1-mini",
+            "temperature": 0.3,
+            "apiKey": "{{OPENAI_API_KEY}}"
+          }
+        }
+      },
+      {
+        "id": "prompt-17",
+        "type": "customNode",
+        "data": {
+          "label": "User Input Template",
+          "category": "chains",
+          "inputs": {
+            "template": "Task: Finds strong news hooks and media angles from raw company updates.\n\nBusiness context: A small to midsize business wants fast, professional results.\n\nInput variables:\n- company\n- audience\n- offer\n- goal\n- extra_notes\n\nReturn markdown with: Summary, Deliverable, Recommendations."
+          }
+        }
+      },
+      {
+        "id": "output-17",
+        "type": "customNode",
+        "data": {
+          "label": "Output Parser",
+          "category": "output",
+          "inputs": {
+            "format": "markdown"
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "system-17",
+        "target": "llm-17"
+      },
+      {
+        "source": "prompt-17",
+        "target": "llm-17"
+      },
+      {
+        "source": "llm-17",
+        "target": "output-17"
+      }
+    ]
+  },
+  "deployed": false,
+  "isPublic": false
+}

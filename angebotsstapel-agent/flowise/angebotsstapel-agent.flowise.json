@@ -1,0 +1,71 @@
+{
+  "name": "Offer Stack Agent",
+  "type": "CHATFLOW",
+  "description": "Builds and optimizes irresistible offers, bonuses, and guarantee structures.",
+  "flowData": {
+    "nodes": [
+      {
+        "id": "system-8",
+        "type": "customNode",
+        "data": {
+          "label": "System Prompt",
+          "category": "prompts",
+          "inputs": {
+            "systemMessage": "You are the Offer Stack Agent. Builds and optimizes irresistible offers, bonuses, and guarantee structures. Always return practical, structured, high-quality output."
+          }
+        }
+      },
+      {
+        "id": "llm-8",
+        "type": "customNode",
+        "data": {
+          "label": "ChatOpenAI",
+          "category": "llm",
+          "inputs": {
+            "modelName": "gpt-4.1-mini",
+            "temperature": 0.3,
+            "apiKey": "{{OPENAI_API_KEY}}"
+          }
+        }
+      },
+      {
+        "id": "prompt-8",
+        "type": "customNode",
+        "data": {
+          "label": "User Input Template",
+          "category": "chains",
+          "inputs": {
+            "template": "Task: Builds and optimizes irresistible offers, bonuses, and guarantee structures.\n\nBusiness context: A small to midsize business wants fast, professional results.\n\nInput variables:\n- company\n- audience\n- offer\n- goal\n- extra_notes\n\nReturn markdown with: Summary, Deliverable, Recommendations."
+          }
+        }
+      },
+      {
+        "id": "output-8",
+        "type": "customNode",
+        "data": {
+          "label": "Output Parser",
+          "category": "output",
+          "inputs": {
+            "format": "markdown"
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "system-8",
+        "target": "llm-8"
+      },
+      {
+        "source": "prompt-8",
+        "target": "llm-8"
+      },
+      {
+        "source": "llm-8",
+        "target": "output-8"
+      }
+    ]
+  },
+  "deployed": false,
+  "isPublic": false
+}

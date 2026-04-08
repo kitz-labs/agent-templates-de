@@ -1,0 +1,71 @@
+{
+  "name": "Success Plan Agent",
+  "type": "CHATFLOW",
+  "description": "Builds customer success plans with milestones, owners, and outcomes.",
+  "flowData": {
+    "nodes": [
+      {
+        "id": "system-23",
+        "type": "customNode",
+        "data": {
+          "label": "System Prompt",
+          "category": "prompts",
+          "inputs": {
+            "systemMessage": "You are the Success Plan Agent. Builds customer success plans with milestones, owners, and outcomes. Always return practical, structured, high-quality output."
+          }
+        }
+      },
+      {
+        "id": "llm-23",
+        "type": "customNode",
+        "data": {
+          "label": "ChatOpenAI",
+          "category": "llm",
+          "inputs": {
+            "modelName": "gpt-4.1-mini",
+            "temperature": 0.3,
+            "apiKey": "{{OPENAI_API_KEY}}"
+          }
+        }
+      },
+      {
+        "id": "prompt-23",
+        "type": "customNode",
+        "data": {
+          "label": "User Input Template",
+          "category": "chains",
+          "inputs": {
+            "template": "Task: Builds customer success plans with milestones, owners, and outcomes.\n\nBusiness context: A small to midsize business wants fast, professional results.\n\nInput variables:\n- company\n- audience\n- offer\n- goal\n- extra_notes\n\nReturn markdown with: Summary, Deliverable, Recommendations."
+          }
+        }
+      },
+      {
+        "id": "output-23",
+        "type": "customNode",
+        "data": {
+          "label": "Output Parser",
+          "category": "output",
+          "inputs": {
+            "format": "markdown"
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "system-23",
+        "target": "llm-23"
+      },
+      {
+        "source": "prompt-23",
+        "target": "llm-23"
+      },
+      {
+        "source": "llm-23",
+        "target": "output-23"
+      }
+    ]
+  },
+  "deployed": false,
+  "isPublic": false
+}

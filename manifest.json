@@ -1,0 +1,1373 @@
+{
+  "generated_at": "2026-03-27T12:44:02Z",
+  "agents": [
+    {
+      "slug": "affiliate-recruitment-agent",
+      "name": "Affiliate Recruitment Agent",
+      "description": "Creates outreach and onboarding assets for affiliate partner recruitment.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/affiliate-recruitment-agent__n8n.zip",
+          "bytes": 1431
+        },
+        "flowise": {
+          "zip": "agent_template/zips/affiliate-recruitment-agent__flowise.zip",
+          "bytes": 886
+        },
+        "openai": {
+          "zip": "agent_template/zips/affiliate-recruitment-agent__openai.zip",
+          "bytes": 1784
+        }
+      }
+    },
+    {
+      "slug": "api-doc-agent",
+      "name": "API Documentation Agent",
+      "description": "Turns endpoint notes into consistent developer-facing API docs.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/api-doc-agent__n8n.zip",
+          "bytes": 1372
+        },
+        "flowise": {
+          "zip": "agent_template/zips/api-doc-agent__flowise.zip",
+          "bytes": 828
+        },
+        "openai": {
+          "zip": "agent_template/zips/api-doc-agent__openai.zip",
+          "bytes": 1697
+        }
+      }
+    },
+    {
+      "slug": "appointment-booking-agent",
+      "name": "Appointment Booking Agent",
+      "description": "Erfasst Terminwünsche, validiert Angaben und erstellt bestätigungsfertige Buchungsvorschläge.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/appointment-booking-agent__n8n.zip",
+          "bytes": 2632
+        },
+        "flowise": {
+          "zip": "agent_template/zips/appointment-booking-agent__flowise.zip",
+          "bytes": 2044
+        },
+        "openai": {
+          "zip": "agent_template/zips/appointment-booking-agent__openai.zip",
+          "bytes": 3093
+        }
+      }
+    },
+    {
+      "slug": "blog-refresh-agent",
+      "name": "Blog Refresh Agent",
+      "description": "Updates old blog posts using new keywords, structure, and internal linking suggestions.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/blog-refresh-agent__n8n.zip",
+          "bytes": 1398
+        },
+        "flowise": {
+          "zip": "agent_template/zips/blog-refresh-agent__flowise.zip",
+          "bytes": 857
+        },
+        "openai": {
+          "zip": "agent_template/zips/blog-refresh-agent__openai.zip",
+          "bytes": 1751
+        }
+      }
+    },
+    {
+      "slug": "brand-voice-agent",
+      "name": "Brand Voice Agent",
+      "description": "Transforms raw copy into a consistent brand voice across channels.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/brand-voice-agent__n8n.zip",
+          "bytes": 1382
+        },
+        "flowise": {
+          "zip": "agent_template/zips/brand-voice-agent__flowise.zip",
+          "bytes": 843
+        },
+        "openai": {
+          "zip": "agent_template/zips/brand-voice-agent__openai.zip",
+          "bytes": 1716
+        }
+      }
+    },
+    {
+      "slug": "bug-report-agent",
+      "name": "Bug Report Agent",
+      "description": "Strukturiert Fehlermeldungen in reproduzierbare Bug Reports für Dev-Teams.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/bug-report-agent__n8n.zip",
+          "bytes": 2505
+        },
+        "flowise": {
+          "zip": "agent_template/zips/bug-report-agent__flowise.zip",
+          "bytes": 1907
+        },
+        "openai": {
+          "zip": "agent_template/zips/bug-report-agent__openai.zip",
+          "bytes": 2852
+        }
+      }
+    },
+    {
+      "slug": "candidate-screening-agent",
+      "name": "Candidate Screening Agent",
+      "description": "Bewertet Bewerberprofile gegen Stellenanforderungen und erstellt Interview-Empfehlungen.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/candidate-screening-agent__n8n.zip",
+          "bytes": 2516
+        },
+        "flowise": {
+          "zip": "agent_template/zips/candidate-screening-agent__flowise.zip",
+          "bytes": 1911
+        },
+        "openai": {
+          "zip": "agent_template/zips/candidate-screening-agent__openai.zip",
+          "bytes": 2847
+        }
+      }
+    },
+    {
+      "slug": "cart-email-agent",
+      "name": "Cart Email Agent",
+      "description": "Generates abandoned cart email sequences with segment-aware messaging.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/cart-email-agent__n8n.zip",
+          "bytes": 1378
+        },
+        "flowise": {
+          "zip": "agent_template/zips/cart-email-agent__flowise.zip",
+          "bytes": 839
+        },
+        "openai": {
+          "zip": "agent_template/zips/cart-email-agent__openai.zip",
+          "bytes": 1712
+        }
+      }
+    },
+    {
+      "slug": "case-study-agent",
+      "name": "Case Study Agent",
+      "description": "Turns project notes into polished customer case studies with measurable outcomes.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/case-study-agent__n8n.zip",
+          "bytes": 1389
+        },
+        "flowise": {
+          "zip": "agent_template/zips/case-study-agent__flowise.zip",
+          "bytes": 841
+        },
+        "openai": {
+          "zip": "agent_template/zips/case-study-agent__openai.zip",
+          "bytes": 1727
+        }
+      }
+    },
+    {
+      "slug": "checkout-recovery-agent",
+      "name": "Checkout Recovery Agent",
+      "description": "Creates recovery messages and sequences for abandoned checkout users.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/checkout-recovery-agent__n8n.zip",
+          "bytes": 1407
+        },
+        "flowise": {
+          "zip": "agent_template/zips/checkout-recovery-agent__flowise.zip",
+          "bytes": 863
+        },
+        "openai": {
+          "zip": "agent_template/zips/checkout-recovery-agent__openai.zip",
+          "bytes": 1755
+        }
+      }
+    },
+    {
+      "slug": "client-health-score-agent",
+      "name": "Client Health Score Agent",
+      "description": "Summarizes account health signals and recommends next actions.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/client-health-score-agent__n8n.zip",
+          "bytes": 1409
+        },
+        "flowise": {
+          "zip": "agent_template/zips/client-health-score-agent__flowise.zip",
+          "bytes": 870
+        },
+        "openai": {
+          "zip": "agent_template/zips/client-health-score-agent__openai.zip",
+          "bytes": 1755
+        }
+      }
+    },
+    {
+      "slug": "client-onboarding-agent",
+      "name": "Client Onboarding Agent",
+      "description": "Erzeugt strukturierte Onboarding-Pläne, Kickoff-Agenda und benötigte Zugänge.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/client-onboarding-agent__n8n.zip",
+          "bytes": 2550
+        },
+        "flowise": {
+          "zip": "agent_template/zips/client-onboarding-agent__flowise.zip",
+          "bytes": 1959
+        },
+        "openai": {
+          "zip": "agent_template/zips/client-onboarding-agent__openai.zip",
+          "bytes": 2937
+        }
+      }
+    },
+    {
+      "slug": "cold-outreach-agent",
+      "name": "Cold Outreach Agent",
+      "description": "Schreibt personalisierte Kaltakquise-Nachrichten für E-Mail oder LinkedIn.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/cold-outreach-agent__n8n.zip",
+          "bytes": 2468
+        },
+        "flowise": {
+          "zip": "agent_template/zips/cold-outreach-agent__flowise.zip",
+          "bytes": 1856
+        },
+        "openai": {
+          "zip": "agent_template/zips/cold-outreach-agent__openai.zip",
+          "bytes": 2753
+        }
+      }
+    },
+    {
+      "slug": "community-manager-agent",
+      "name": "Community Manager Agent",
+      "description": "Generates community replies, prompts, and engagement ideas.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/community-manager-agent__n8n.zip",
+          "bytes": 1403
+        },
+        "flowise": {
+          "zip": "agent_template/zips/community-manager-agent__flowise.zip",
+          "bytes": 861
+        },
+        "openai": {
+          "zip": "agent_template/zips/community-manager-agent__openai.zip",
+          "bytes": 1743
+        }
+      }
+    },
+    {
+      "slug": "competitor-analysis-agent",
+      "name": "Competitor Analysis Agent",
+      "description": "Vergleicht Wettbewerber nach Positionierung, Angebot, Messaging und Chancen für Differenzierung.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/competitor-analysis-agent__n8n.zip",
+          "bytes": 2608
+        },
+        "flowise": {
+          "zip": "agent_template/zips/competitor-analysis-agent__flowise.zip",
+          "bytes": 1991
+        },
+        "openai": {
+          "zip": "agent_template/zips/competitor-analysis-agent__openai.zip",
+          "bytes": 3067
+        }
+      }
+    },
+    {
+      "slug": "content-brief-agent",
+      "name": "Content Brief Agent",
+      "description": "Erstellt SEO- und conversion-orientierte Content-Briefs für Blogartikel oder Landingpages.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/content-brief-agent__n8n.zip",
+          "bytes": 2580
+        },
+        "flowise": {
+          "zip": "agent_template/zips/content-brief-agent__flowise.zip",
+          "bytes": 1980
+        },
+        "openai": {
+          "zip": "agent_template/zips/content-brief-agent__openai.zip",
+          "bytes": 2990
+        }
+      }
+    },
+    {
+      "slug": "contract-summary-agent",
+      "name": "Contract Summary Agent",
+      "description": "Fasst Verträge in verständliche Kernaussagen, Pflichten und Risiken zusammen.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/contract-summary-agent__n8n.zip",
+          "bytes": 2545
+        },
+        "flowise": {
+          "zip": "agent_template/zips/contract-summary-agent__flowise.zip",
+          "bytes": 1955
+        },
+        "openai": {
+          "zip": "agent_template/zips/contract-summary-agent__openai.zip",
+          "bytes": 2914
+        }
+      }
+    },
+    {
+      "slug": "course-lesson-agent",
+      "name": "Course Lesson Agent",
+      "description": "Generates lesson plans, exercises, and learning objectives.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/course-lesson-agent__n8n.zip",
+          "bytes": 1387
+        },
+        "flowise": {
+          "zip": "agent_template/zips/course-lesson-agent__flowise.zip",
+          "bytes": 849
+        },
+        "openai": {
+          "zip": "agent_template/zips/course-lesson-agent__openai.zip",
+          "bytes": 1721
+        }
+      }
+    },
+    {
+      "slug": "crm-enrichment-agent",
+      "name": "CRM Enrichment Agent",
+      "description": "Normalizes and enriches CRM records from raw lead notes.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/crm-enrichment-agent__n8n.zip",
+          "bytes": 1395
+        },
+        "flowise": {
+          "zip": "agent_template/zips/crm-enrichment-agent__flowise.zip",
+          "bytes": 850
+        },
+        "openai": {
+          "zip": "agent_template/zips/crm-enrichment-agent__openai.zip",
+          "bytes": 1729
+        }
+      }
+    },
+    {
+      "slug": "crm-note-agent",
+      "name": "CRM Note Agent",
+      "description": "Verdichtet Gespräche oder Nachrichten in saubere CRM-Notizen.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/crm-note-agent__n8n.zip",
+          "bytes": 2415
+        },
+        "flowise": {
+          "zip": "agent_template/zips/crm-note-agent__flowise.zip",
+          "bytes": 1816
+        },
+        "openai": {
+          "zip": "agent_template/zips/crm-note-agent__openai.zip",
+          "bytes": 2671
+        }
+      }
+    },
+    {
+      "slug": "customer-support-triage-agent",
+      "name": "Customer Support Triage Agent",
+      "description": "Klassifiziert Supportfälle nach Priorität, Thema und nächstem Bearbeitungsschritt.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/customer-support-triage-agent__n8n.zip",
+          "bytes": 2646
+        },
+        "flowise": {
+          "zip": "agent_template/zips/customer-support-triage-agent__flowise.zip",
+          "bytes": 2048
+        },
+        "openai": {
+          "zip": "agent_template/zips/customer-support-triage-agent__openai.zip",
+          "bytes": 3069
+        }
+      }
+    },
+    {
+      "slug": "discovery-question-agent",
+      "name": "Discovery Question Agent",
+      "description": "Builds tailored discovery questions for qualification calls.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/discovery-question-agent__n8n.zip",
+          "bytes": 1404
+        },
+        "flowise": {
+          "zip": "agent_template/zips/discovery-question-agent__flowise.zip",
+          "bytes": 865
+        },
+        "openai": {
+          "zip": "agent_template/zips/discovery-question-agent__openai.zip",
+          "bytes": 1750
+        }
+      }
+    },
+    {
+      "slug": "ecommerce-upsell-agent",
+      "name": "E-Commerce Upsell Agent",
+      "description": "Erstellt personalisierte Upsell- und Cross-Sell-Empfehlungen auf Basis von Produkt- und Kundensignalen.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/ecommerce-upsell-agent__n8n.zip",
+          "bytes": 2497
+        },
+        "flowise": {
+          "zip": "agent_template/zips/ecommerce-upsell-agent__flowise.zip",
+          "bytes": 1900
+        },
+        "openai": {
+          "zip": "agent_template/zips/ecommerce-upsell-agent__openai.zip",
+          "bytes": 2820
+        }
+      }
+    },
+    {
+      "slug": "email-copywriting-agent",
+      "name": "Email Copywriting Agent",
+      "description": "Erstellt verkaufsstarke E-Mails für Launches, Follow-ups oder Nurture-Kampagnen.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/email-copywriting-agent__n8n.zip",
+          "bytes": 2520
+        },
+        "flowise": {
+          "zip": "agent_template/zips/email-copywriting-agent__flowise.zip",
+          "bytes": 1927
+        },
+        "openai": {
+          "zip": "agent_template/zips/email-copywriting-agent__openai.zip",
+          "bytes": 2831
+        }
+      }
+    },
+    {
+      "slug": "event-promo-agent",
+      "name": "Event Promo Agent",
+      "description": "Creates event promotion assets for email, social, and landing pages.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/event-promo-agent__n8n.zip",
+          "bytes": 1380
+        },
+        "flowise": {
+          "zip": "agent_template/zips/event-promo-agent__flowise.zip",
+          "bytes": 840
+        },
+        "openai": {
+          "zip": "agent_template/zips/event-promo-agent__openai.zip",
+          "bytes": 1711
+        }
+      }
+    },
+    {
+      "slug": "faq-chat-agent",
+      "name": "FAQ Chat Agent",
+      "description": "Beantwortet häufige Kundenfragen auf Basis vorgegebener Wissensbausteine.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/faq-chat-agent__n8n.zip",
+          "bytes": 2523
+        },
+        "flowise": {
+          "zip": "agent_template/zips/faq-chat-agent__flowise.zip",
+          "bytes": 1929
+        },
+        "openai": {
+          "zip": "agent_template/zips/faq-chat-agent__openai.zip",
+          "bytes": 2898
+        }
+      }
+    },
+    {
+      "slug": "feature-announcement-agent",
+      "name": "Feature Announcement Agent",
+      "description": "Creates launch copy for product feature announcements.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/feature-announcement-agent__n8n.zip",
+          "bytes": 1413
+        },
+        "flowise": {
+          "zip": "agent_template/zips/feature-announcement-agent__flowise.zip",
+          "bytes": 870
+        },
+        "openai": {
+          "zip": "agent_template/zips/feature-announcement-agent__openai.zip",
+          "bytes": 1756
+        }
+      }
+    },
+    {
+      "slug": "incident-update-agent",
+      "name": "Incident Update Agent",
+      "description": "Drafts clear customer-facing incident updates and status messages.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/incident-update-agent__n8n.zip",
+          "bytes": 1398
+        },
+        "flowise": {
+          "zip": "agent_template/zips/incident-update-agent__flowise.zip",
+          "bytes": 858
+        },
+        "openai": {
+          "zip": "agent_template/zips/incident-update-agent__openai.zip",
+          "bytes": 1741
+        }
+      }
+    },
+    {
+      "slug": "invoice-followup-agent",
+      "name": "Invoice Follow-up Agent",
+      "description": "Formuliert höfliche, aber klare Zahlungs-Erinnerungen nach Fälligkeit.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/invoice-followup-agent__n8n.zip",
+          "bytes": 2501
+        },
+        "flowise": {
+          "zip": "agent_template/zips/invoice-followup-agent__flowise.zip",
+          "bytes": 1904
+        },
+        "openai": {
+          "zip": "agent_template/zips/invoice-followup-agent__openai.zip",
+          "bytes": 2824
+        }
+      }
+    },
+    {
+      "slug": "job-posting-agent",
+      "name": "Job Posting Agent",
+      "description": "Erstellt attraktive Stellenanzeigen mit Aufgaben, Anforderungen und Benefits.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/job-posting-agent__n8n.zip",
+          "bytes": 2505
+        },
+        "flowise": {
+          "zip": "agent_template/zips/job-posting-agent__flowise.zip",
+          "bytes": 1910
+        },
+        "openai": {
+          "zip": "agent_template/zips/job-posting-agent__openai.zip",
+          "bytes": 2848
+        }
+      }
+    },
+    {
+      "slug": "knowledge-article-agent",
+      "name": "Knowledge Article Agent",
+      "description": "Converts raw support answers into structured help center articles.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/knowledge-article-agent__n8n.zip",
+          "bytes": 1412
+        },
+        "flowise": {
+          "zip": "agent_template/zips/knowledge-article-agent__flowise.zip",
+          "bytes": 866
+        },
+        "openai": {
+          "zip": "agent_template/zips/knowledge-article-agent__openai.zip",
+          "bytes": 1759
+        }
+      }
+    },
+    {
+      "slug": "knowledge-base-answer-agent",
+      "name": "Knowledge Base Answer Agent",
+      "description": "Erzeugt hilfreiche Antworten aus internen Wissensbausteinen inklusive Verweis auf Lücken.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/knowledge-base-answer-agent__n8n.zip",
+          "bytes": 2482
+        },
+        "flowise": {
+          "zip": "agent_template/zips/knowledge-base-answer-agent__flowise.zip",
+          "bytes": 1896
+        },
+        "openai": {
+          "zip": "agent_template/zips/knowledge-base-answer-agent__openai.zip",
+          "bytes": 2839
+        }
+      }
+    },
+    {
+      "slug": "lead-qualification-agent",
+      "name": "Lead Qualification Agent",
+      "description": "Qualifiziert neue Leads, bewertet Kaufwahrscheinlichkeit und priorisiert CRM-Follow-ups.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/lead-qualification-agent__n8n.zip",
+          "bytes": 2834
+        },
+        "flowise": {
+          "zip": "agent_template/zips/lead-qualification-agent__flowise.zip",
+          "bytes": 2220
+        },
+        "openai": {
+          "zip": "agent_template/zips/lead-qualification-agent__openai.zip",
+          "bytes": 3469
+        }
+      }
+    },
+    {
+      "slug": "linkedin-comment-agent",
+      "name": "LinkedIn Comment Agent",
+      "description": "Writes strategic, non-spammy LinkedIn comments to build authority and engagement.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/linkedin-comment-agent__n8n.zip",
+          "bytes": 1414
+        },
+        "flowise": {
+          "zip": "agent_template/zips/linkedin-comment-agent__flowise.zip",
+          "bytes": 870
+        },
+        "openai": {
+          "zip": "agent_template/zips/linkedin-comment-agent__openai.zip",
+          "bytes": 1765
+        }
+      }
+    },
+    {
+      "slug": "media-angle-agent",
+      "name": "Media Angle Agent",
+      "description": "Finds strong news hooks and media angles from raw company updates.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/media-angle-agent__n8n.zip",
+          "bytes": 1380
+        },
+        "flowise": {
+          "zip": "agent_template/zips/media-angle-agent__flowise.zip",
+          "bytes": 844
+        },
+        "openai": {
+          "zip": "agent_template/zips/media-angle-agent__openai.zip",
+          "bytes": 1713
+        }
+      }
+    },
+    {
+      "slug": "meeting-summary-agent",
+      "name": "Meeting Summary Agent",
+      "description": "Verdichtet Meetings in Entscheidungen, To-dos, Risiken und Follow-up-Mails.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/meeting-summary-agent__n8n.zip",
+          "bytes": 2571
+        },
+        "flowise": {
+          "zip": "agent_template/zips/meeting-summary-agent__flowise.zip",
+          "bytes": 1971
+        },
+        "openai": {
+          "zip": "agent_template/zips/meeting-summary-agent__openai.zip",
+          "bytes": 2957
+        }
+      }
+    },
+    {
+      "slug": "moderation-policy-agent",
+      "name": "Moderation Policy Agent",
+      "description": "Turns moderation goals into practical policy language and examples.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/moderation-policy-agent__n8n.zip",
+          "bytes": 1400
+        },
+        "flowise": {
+          "zip": "agent_template/zips/moderation-policy-agent__flowise.zip",
+          "bytes": 860
+        },
+        "openai": {
+          "zip": "agent_template/zips/moderation-policy-agent__openai.zip",
+          "bytes": 1745
+        }
+      }
+    },
+    {
+      "slug": "newsletter-agent",
+      "name": "Newsletter Agent",
+      "description": "Schreibt Newsletter mit klarer Struktur, Storyline und CTA.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/newsletter-agent__n8n.zip",
+          "bytes": 2406
+        },
+        "flowise": {
+          "zip": "agent_template/zips/newsletter-agent__flowise.zip",
+          "bytes": 1807
+        },
+        "openai": {
+          "zip": "agent_template/zips/newsletter-agent__openai.zip",
+          "bytes": 2655
+        }
+      }
+    },
+    {
+      "slug": "objection-handler-agent",
+      "name": "Objection Handler Agent",
+      "description": "Formuliert wirksame Antworten auf typische Vertriebs-Einwände.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/objection-handler-agent__n8n.zip",
+          "bytes": 2443
+        },
+        "flowise": {
+          "zip": "agent_template/zips/objection-handler-agent__flowise.zip",
+          "bytes": 1851
+        },
+        "openai": {
+          "zip": "agent_template/zips/objection-handler-agent__openai.zip",
+          "bytes": 2702
+        }
+      }
+    },
+    {
+      "slug": "offer-stack-agent",
+      "name": "Offer Stack Agent",
+      "description": "Builds and optimizes irresistible offers, bonuses, and guarantee structures.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/offer-stack-agent__n8n.zip",
+          "bytes": 1383
+        },
+        "flowise": {
+          "zip": "agent_template/zips/offer-stack-agent__flowise.zip",
+          "bytes": 845
+        },
+        "openai": {
+          "zip": "agent_template/zips/offer-stack-agent__openai.zip",
+          "bytes": 1723
+        }
+      }
+    },
+    {
+      "slug": "onboarding-agent",
+      "name": "Client Onboarding Agent",
+      "description": "Sammelt Onboarding-Daten, validiert Angaben und fasst den Startstatus zusammen.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/onboarding-agent__n8n.zip",
+          "bytes": 2015
+        },
+        "flowise": {
+          "zip": "agent_template/zips/onboarding-agent__flowise.zip",
+          "bytes": 1498
+        },
+        "openai": {
+          "zip": "agent_template/zips/onboarding-agent__openai.zip",
+          "bytes": 1756
+        }
+      }
+    },
+    {
+      "slug": "onboarding-email-agent",
+      "name": "Onboarding Email Agent",
+      "description": "Creates onboarding email sequences for new users or clients.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/onboarding-email-agent__n8n.zip",
+          "bytes": 1398
+        },
+        "flowise": {
+          "zip": "agent_template/zips/onboarding-email-agent__flowise.zip",
+          "bytes": 859
+        },
+        "openai": {
+          "zip": "agent_template/zips/onboarding-email-agent__openai.zip",
+          "bytes": 1738
+        }
+      }
+    },
+    {
+      "slug": "partner-outreach-agent",
+      "name": "Partner Outreach Agent",
+      "description": "Drafts strategic partnership outreach tailored to brand fit and mutual gain.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/partner-outreach-agent__n8n.zip",
+          "bytes": 1413
+        },
+        "flowise": {
+          "zip": "agent_template/zips/partner-outreach-agent__flowise.zip",
+          "bytes": 869
+        },
+        "openai": {
+          "zip": "agent_template/zips/partner-outreach-agent__openai.zip",
+          "bytes": 1763
+        }
+      }
+    },
+    {
+      "slug": "podcast-outreach-agent",
+      "name": "Podcast Outreach Agent",
+      "description": "Builds guest pitch emails and show-specific talking point suggestions.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/podcast-outreach-agent__n8n.zip",
+          "bytes": 1408
+        },
+        "flowise": {
+          "zip": "agent_template/zips/podcast-outreach-agent__flowise.zip",
+          "bytes": 874
+        },
+        "openai": {
+          "zip": "agent_template/zips/podcast-outreach-agent__openai.zip",
+          "bytes": 1762
+        }
+      }
+    },
+    {
+      "slug": "press-release-agent",
+      "name": "Press Release Agent",
+      "description": "Generates press releases, key angles, and quote suggestions.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/press-release-agent__n8n.zip",
+          "bytes": 1389
+        },
+        "flowise": {
+          "zip": "agent_template/zips/press-release-agent__flowise.zip",
+          "bytes": 846
+        },
+        "openai": {
+          "zip": "agent_template/zips/press-release-agent__openai.zip",
+          "bytes": 1717
+        }
+      }
+    },
+    {
+      "slug": "product-description-agent",
+      "name": "Product Description Agent",
+      "description": "Schreibt konversionsstarke Produktbeschreibungen mit Nutzenfokus und klaren USPs.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/product-description-agent__n8n.zip",
+          "bytes": 2494
+        },
+        "flowise": {
+          "zip": "agent_template/zips/product-description-agent__flowise.zip",
+          "bytes": 1901
+        },
+        "openai": {
+          "zip": "agent_template/zips/product-description-agent__openai.zip",
+          "bytes": 2838
+        }
+      }
+    },
+    {
+      "slug": "proposal-generator-agent",
+      "name": "Proposal Generator Agent",
+      "description": "Erstellt Angebotsentwürfe mit Scope, Deliverables, Zeitplan und Preislogik.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/proposal-generator-agent__n8n.zip",
+          "bytes": 2549
+        },
+        "flowise": {
+          "zip": "agent_template/zips/proposal-generator-agent__flowise.zip",
+          "bytes": 1943
+        },
+        "openai": {
+          "zip": "agent_template/zips/proposal-generator-agent__openai.zip",
+          "bytes": 2930
+        }
+      }
+    },
+    {
+      "slug": "qa-testcase-agent",
+      "name": "QA Test Case Agent",
+      "description": "Generates QA scenarios and test cases from a feature description.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/qa-testcase-agent__n8n.zip",
+          "bytes": 1390
+        },
+        "flowise": {
+          "zip": "agent_template/zips/qa-testcase-agent__flowise.zip",
+          "bytes": 841
+        },
+        "openai": {
+          "zip": "agent_template/zips/qa-testcase-agent__openai.zip",
+          "bytes": 1713
+        }
+      }
+    },
+    {
+      "slug": "quote-request-agent",
+      "name": "Quote Request Agent",
+      "description": "Wandelt Kundenanfragen in strukturierte Angebotsanfragen für interne Teams um.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/quote-request-agent__n8n.zip",
+          "bytes": 2519
+        },
+        "flowise": {
+          "zip": "agent_template/zips/quote-request-agent__flowise.zip",
+          "bytes": 1912
+        },
+        "openai": {
+          "zip": "agent_template/zips/quote-request-agent__openai.zip",
+          "bytes": 2860
+        }
+      }
+    },
+    {
+      "slug": "release-notes-agent",
+      "name": "Release Notes Agent",
+      "description": "Converts changelogs into polished release notes for users.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/release-notes-agent__n8n.zip",
+          "bytes": 1386
+        },
+        "flowise": {
+          "zip": "agent_template/zips/release-notes-agent__flowise.zip",
+          "bytes": 845
+        },
+        "openai": {
+          "zip": "agent_template/zips/release-notes-agent__openai.zip",
+          "bytes": 1718
+        }
+      }
+    },
+    {
+      "slug": "renewal-risk-agent",
+      "name": "Renewal Risk Agent",
+      "description": "Identifies churn or renewal risk factors from customer signals.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/renewal-risk-agent__n8n.zip",
+          "bytes": 1389
+        },
+        "flowise": {
+          "zip": "agent_template/zips/renewal-risk-agent__flowise.zip",
+          "bytes": 844
+        },
+        "openai": {
+          "zip": "agent_template/zips/renewal-risk-agent__openai.zip",
+          "bytes": 1725
+        }
+      }
+    },
+    {
+      "slug": "research-scout-agent",
+      "name": "Research Scout Agent",
+      "description": "Strukturiert Recherche-Ergebnisse zu Markt, Thema oder Unternehmen in übersichtliche Insights.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/research-scout-agent__n8n.zip",
+          "bytes": 2548
+        },
+        "flowise": {
+          "zip": "agent_template/zips/research-scout-agent__flowise.zip",
+          "bytes": 1943
+        },
+        "openai": {
+          "zip": "agent_template/zips/research-scout-agent__openai.zip",
+          "bytes": 2912
+        }
+      }
+    },
+    {
+      "slug": "retention-campaign-agent",
+      "name": "Retention Campaign Agent",
+      "description": "Plans retention campaigns for existing customers to increase repeat purchase.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/retention-campaign-agent__n8n.zip",
+          "bytes": 1416
+        },
+        "flowise": {
+          "zip": "agent_template/zips/retention-campaign-agent__flowise.zip",
+          "bytes": 873
+        },
+        "openai": {
+          "zip": "agent_template/zips/retention-campaign-agent__openai.zip",
+          "bytes": 1773
+        }
+      }
+    },
+    {
+      "slug": "retrospective-agent",
+      "name": "Retrospective Agent",
+      "description": "Summarizes sprint wins, blockers, themes, and next-step actions.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/retrospective-agent__n8n.zip",
+          "bytes": 1385
+        },
+        "flowise": {
+          "zip": "agent_template/zips/retrospective-agent__flowise.zip",
+          "bytes": 847
+        },
+        "openai": {
+          "zip": "agent_template/zips/retrospective-agent__openai.zip",
+          "bytes": 1726
+        }
+      }
+    },
+    {
+      "slug": "review-response-agent",
+      "name": "Review Response Agent",
+      "description": "Antwortet professionell auf positive oder negative Bewertungen.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/review-response-agent__n8n.zip",
+          "bytes": 2429
+        },
+        "flowise": {
+          "zip": "agent_template/zips/review-response-agent__flowise.zip",
+          "bytes": 1840
+        },
+        "openai": {
+          "zip": "agent_template/zips/review-response-agent__openai.zip",
+          "bytes": 2698
+        }
+      }
+    },
+    {
+      "slug": "sales-call-prep-agent",
+      "name": "Sales Call Prep Agent",
+      "description": "Bereitet Verkaufsgespräche mit Recherche, Fragen und Gesprächsstrategie vor.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/sales-call-prep-agent__n8n.zip",
+          "bytes": 2451
+        },
+        "flowise": {
+          "zip": "agent_template/zips/sales-call-prep-agent__flowise.zip",
+          "bytes": 1852
+        },
+        "openai": {
+          "zip": "agent_template/zips/sales-call-prep-agent__openai.zip",
+          "bytes": 2725
+        }
+      }
+    },
+    {
+      "slug": "sales-proposal-followup-agent",
+      "name": "Sales Proposal Follow-up Agent",
+      "description": "Writes intelligent follow-ups after proposals have been sent.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/sales-proposal-followup-agent__n8n.zip",
+          "bytes": 1434
+        },
+        "flowise": {
+          "zip": "agent_template/zips/sales-proposal-followup-agent__flowise.zip",
+          "bytes": 894
+        },
+        "openai": {
+          "zip": "agent_template/zips/sales-proposal-followup-agent__openai.zip",
+          "bytes": 1797
+        }
+      }
+    },
+    {
+      "slug": "seo-audit-agent",
+      "name": "SEO Audit Agent",
+      "description": "Audits a webpage or site section for technical SEO, on-page SEO, content gaps, and actionable fixes.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/seo-audit-agent__n8n.zip",
+          "bytes": 1385
+        },
+        "flowise": {
+          "zip": "agent_template/zips/seo-audit-agent__flowise.zip",
+          "bytes": 848
+        },
+        "openai": {
+          "zip": "agent_template/zips/seo-audit-agent__openai.zip",
+          "bytes": 1730
+        }
+      }
+    },
+    {
+      "slug": "social-caption-agent",
+      "name": "Social Caption Agent",
+      "description": "Schreibt Social-Media-Captions mit Hook, Mehrwert, CTA und passenden Hashtags.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/social-caption-agent__n8n.zip",
+          "bytes": 2475
+        },
+        "flowise": {
+          "zip": "agent_template/zips/social-caption-agent__flowise.zip",
+          "bytes": 1890
+        },
+        "openai": {
+          "zip": "agent_template/zips/social-caption-agent__openai.zip",
+          "bytes": 2792
+        }
+      }
+    },
+    {
+      "slug": "social-media-caption-agent",
+      "name": "Social Media Caption Agent",
+      "description": "Generiert kanaloptimierte Captions mit CTA und Varianten.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/social-media-caption-agent__n8n.zip",
+          "bytes": 2065
+        },
+        "flowise": {
+          "zip": "agent_template/zips/social-media-caption-agent__flowise.zip",
+          "bytes": 1546
+        },
+        "openai": {
+          "zip": "agent_template/zips/social-media-caption-agent__openai.zip",
+          "bytes": 1814
+        }
+      }
+    },
+    {
+      "slug": "sop-writer-agent",
+      "name": "SOP Writer Agent",
+      "description": "Erstellt Standard Operating Procedures mit klaren Schritten, Rollen und Qualitätschecks.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/sop-writer-agent__n8n.zip",
+          "bytes": 2428
+        },
+        "flowise": {
+          "zip": "agent_template/zips/sop-writer-agent__flowise.zip",
+          "bytes": 1827
+        },
+        "openai": {
+          "zip": "agent_template/zips/sop-writer-agent__openai.zip",
+          "bytes": 2674
+        }
+      }
+    },
+    {
+      "slug": "speaker-bio-agent",
+      "name": "Speaker Bio Agent",
+      "description": "Writes speaker bios in short, medium, and long format.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/speaker-bio-agent__n8n.zip",
+          "bytes": 1374
+        },
+        "flowise": {
+          "zip": "agent_template/zips/speaker-bio-agent__flowise.zip",
+          "bytes": 838
+        },
+        "openai": {
+          "zip": "agent_template/zips/speaker-bio-agent__openai.zip",
+          "bytes": 1703
+        }
+      }
+    },
+    {
+      "slug": "sprint-planning-agent",
+      "name": "Sprint Planning Agent",
+      "description": "Breaks initiatives into implementation tasks, risks, and priorities.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/sprint-planning-agent__n8n.zip",
+          "bytes": 1399
+        },
+        "flowise": {
+          "zip": "agent_template/zips/sprint-planning-agent__flowise.zip",
+          "bytes": 859
+        },
+        "openai": {
+          "zip": "agent_template/zips/sprint-planning-agent__openai.zip",
+          "bytes": 1745
+        }
+      }
+    },
+    {
+      "slug": "success-plan-agent",
+      "name": "Success Plan Agent",
+      "description": "Builds customer success plans with milestones, owners, and outcomes.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/success-plan-agent__n8n.zip",
+          "bytes": 1383
+        },
+        "flowise": {
+          "zip": "agent_template/zips/success-plan-agent__flowise.zip",
+          "bytes": 845
+        },
+        "openai": {
+          "zip": "agent_template/zips/success-plan-agent__openai.zip",
+          "bytes": 1720
+        }
+      }
+    },
+    {
+      "slug": "support-macro-agent",
+      "name": "Support Macro Agent",
+      "description": "Generates support macros with clear resolution steps and empathy.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/support-macro-agent__n8n.zip",
+          "bytes": 1389
+        },
+        "flowise": {
+          "zip": "agent_template/zips/support-macro-agent__flowise.zip",
+          "bytes": 849
+        },
+        "openai": {
+          "zip": "agent_template/zips/support-macro-agent__openai.zip",
+          "bytes": 1722
+        }
+      }
+    },
+    {
+      "slug": "survey-insights-agent",
+      "name": "Survey Insights Agent",
+      "description": "Fasst Umfrageergebnisse in Muster, Spannungen und nächste Schritte zusammen.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/survey-insights-agent__n8n.zip",
+          "bytes": 2489
+        },
+        "flowise": {
+          "zip": "agent_template/zips/survey-insights-agent__flowise.zip",
+          "bytes": 1889
+        },
+        "openai": {
+          "zip": "agent_template/zips/survey-insights-agent__openai.zip",
+          "bytes": 2816
+        }
+      }
+    },
+    {
+      "slug": "ticket-summary-agent",
+      "name": "Ticket Summary Agent",
+      "description": "Summarizes long support threads into concise internal handoff notes.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/ticket-summary-agent__n8n.zip",
+          "bytes": 1393
+        },
+        "flowise": {
+          "zip": "agent_template/zips/ticket-summary-agent__flowise.zip",
+          "bytes": 854
+        },
+        "openai": {
+          "zip": "agent_template/zips/ticket-summary-agent__openai.zip",
+          "bytes": 1733
+        }
+      }
+    },
+    {
+      "slug": "training-outline-agent",
+      "name": "Training Outline Agent",
+      "description": "Creates structured internal or customer training outlines.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/training-outline-agent__n8n.zip",
+          "bytes": 1396
+        },
+        "flowise": {
+          "zip": "agent_template/zips/training-outline-agent__flowise.zip",
+          "bytes": 852
+        },
+        "openai": {
+          "zip": "agent_template/zips/training-outline-agent__openai.zip",
+          "bytes": 1734
+        }
+      }
+    },
+    {
+      "slug": "translation-localization-agent",
+      "name": "Translation & Localization Agent",
+      "description": "Übersetzt Inhalte idiomatisch und passt sie an DACH-Zielgruppen an.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/translation-localization-agent__n8n.zip",
+          "bytes": 2460
+        },
+        "flowise": {
+          "zip": "agent_template/zips/translation-localization-agent__flowise.zip",
+          "bytes": 1871
+        },
+        "openai": {
+          "zip": "agent_template/zips/translation-localization-agent__openai.zip",
+          "bytes": 2728
+        }
+      }
+    },
+    {
+      "slug": "ugc-script-agent",
+      "name": "UGC Script Agent",
+      "description": "Creates short-form user-generated-content style ad scripts for products or services.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/ugc-script-agent__n8n.zip",
+          "bytes": 1386
+        },
+        "flowise": {
+          "zip": "agent_template/zips/ugc-script-agent__flowise.zip",
+          "bytes": 845
+        },
+        "openai": {
+          "zip": "agent_template/zips/ugc-script-agent__openai.zip",
+          "bytes": 1713
+        }
+      }
+    },
+    {
+      "slug": "video-hook-agent",
+      "name": "Video Hook Agent",
+      "description": "Generates high-performing video hooks and opening lines for ads and reels.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/video-hook-agent__n8n.zip",
+          "bytes": 1376
+        },
+        "flowise": {
+          "zip": "agent_template/zips/video-hook-agent__flowise.zip",
+          "bytes": 839
+        },
+        "openai": {
+          "zip": "agent_template/zips/video-hook-agent__openai.zip",
+          "bytes": 1715
+        }
+      }
+    },
+    {
+      "slug": "winback-agent",
+      "name": "Winback Agent",
+      "description": "Writes win-back campaigns for inactive customers with tailored incentives.",
+      "downloads": {
+        "n8n": {
+          "zip": "agent_template/zips/winback-agent__n8n.zip",
+          "bytes": 1368
+        },
+        "flowise": {
+          "zip": "agent_template/zips/winback-agent__flowise.zip",
+          "bytes": 825
+        },
+        "openai": {
+          "zip": "agent_template/zips/winback-agent__openai.zip",
+          "bytes": 1699
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+{
+  "name": "Customer Support Triage Agent",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a0331b47-a6f9-465d-a45b-e9500f2045b3",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "agent_slug",
+              "value": "customer-support-triage-agent"
+            },
+            {
+              "name": "agent_title",
+              "value": "Customer Support Triage Agent"
+            },
+            {
+              "name": "agent_description",
+              "value": "Klassifiziert Supportfälle nach Priorität, Thema und nächstem Bearbeitungsschritt."
+            },
+            {
+              "name": "system_prompt",
+              "value": "Du bist ein hochspezialisierter Business-Agent. Arbeite präzise, strukturiert, umsetzungsorientiert und ohne Halluzinationen. Nutze ausschließlich die bereitgestellten Eingaben. Wenn Daten fehlen oder unsicher sind, markiere sie explizit als offen. Antworte standardmäßig auf Deutsch, außer die Eingabe verlangt etwas anderes. Liefere Ergebnisse so, dass ein Team sie direkt weiterverwenden kann.\n\nRolle: Customer Support Triage Agent. Aufgabe: Klassifiziert Supportfälle nach Priorität, Thema und nächstem Bearbeitungsschritt. Arbeite immer in diesem Output-Rahmen: Priority, Category, Sentiment, Suggested team, Reasoning, First reply draft, Escalation needed."
+            },
+            {
+              "name": "task",
+              "value": "Ordne das Ticket nach Dringlichkeit, Kategorie, Sentiment und nächster Aktion ein."
+            },
+            {
+              "name": "goal",
+              "value": "Supportfälle schnell an das richtige Team routen."
+            },
+            {
+              "name": "context",
+              "value": "SaaS-Unternehmen mit den Teams Billing, Technical Support, Onboarding und Success. SLA: kritisch < 1h, hoch < 4h, normal < 24h."
+            },
+            {
+              "name": "input_data",
+              "value": "{\n  \"ticket_id\": \"SUP-2041\",\n  \"customer\": \"Bergmann Media\",\n  \"plan\": \"Business\",\n  \"message\": \"Seit dem letzten Update kann unser Team keine Dateien mehr hochladen. Heute haben wir eine wichtige Deadline. Bitte sofort helfen.\",\n  \"channel\": \"email\",\n  \"attachments\": [\n    \"screenshot_upload_error.png\"\n  ],\n  \"past_incidents\": 2\n}"
+            },
+            {
+              "name": "output_format",
+              "value": "Markdown mit klaren Überschriften und Bulletpoints"
+            },
+            {
+              "name": "output_schema",
+              "value": "\n- Priority\n- Category\n- Sentiment\n- Suggested team\n- Reasoning\n- First reply draft\n- Escalation needed"
+            },
+            {
+              "name": "extra_rules",
+              "value": "Kritische Business-Blocker sofort eskalieren. Kein unnötiger Text."
+            },
+            {
+              "name": "sample_customer_value",
+              "value": "Dieser Agent triagiert Supporttickets und priorisiert sie für das richtige Team."
+            }
+          ]
+        }
+      },
+      "id": "c8b0cf90-5eb4-4d44-9849-40407d347f08",
+      "name": "Set Agent Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const user_message = `Aufgabe: ${$json.task}\n\nZiel: ${$json.goal}\n\nKontext: ${$json.context}\n\nEingabedaten (JSON oder Text):\n${$json.input_data}\n\nErwartete Ausgabebausteine:\n${$json.output_schema}\n\nZusatzregeln:\n${$json.extra_rules}`;\n\nreturn [{\n  json: {\n    ...$json,\n    user_message,\n    import_note: 'Nach dem Import nur OPENAI_API_KEY bzw. HTTP Credential und optional OPENAI_MODEL anpassen.'\n  }\n}];"
+      },
+      "id": "a0e34268-d035-4201-92ba-50327c5be7a0",
+      "name": "Build Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.OPENAI_API_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $env.OPENAI_MODEL || 'gpt-4.1', instructions: $json.system_prompt, input: $json.user_message }) }}",
+        "options": {}
+      },
+      "id": "f1bbf72f-995c-49bd-907b-1c2c27a50754",
+      "name": "Call OpenAI Responses API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json;\n                let text = '';\n                if (Array.isArray(body.output)) {\n                  for (const item of body.output) {\n                    if (Array.isArray(item.content)) {\n                      for (const c of item.content) {\n                        if (c.type === 'output_text' && c.text) text += c.text + '\n';\n                      }\n                    }\n                  }\n                }\n                return [{\n                  json: {\n                    agent: $('Set Agent Input').first().json.agent_title,\n                    result: text.trim(),\n                    raw_response: body\n                  }\n                }];"
+      },
+      "id": "feea7ba8-7146-478d-8df8-c59613ea8f86",
+      "name": "Extract Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        320
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Agent Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Agent Input": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt": {
+      "main": [
+        [
+          {
+            "node": "Call OpenAI Responses API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call OpenAI Responses API": {
+      "main": [
+        [
+          {
+            "node": "Extract Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "active": false,
+  "versionId": "bf5cb26d-f5c0-4c3a-a5dd-972106af8e5c",
+  "id": "94b3f9fe-9193-448b-9853-51710004fee9",
+  "tags": [
+    "ai",
+    "template",
+    "customer-support-triage-agent"
+  ]
+}

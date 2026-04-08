@@ -1,0 +1,171 @@
+{
+  "name": "Client Health Score Agent",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-21",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "agent_name",
+              "value": "Client Health Score Agent"
+            },
+            {
+              "name": "business_context",
+              "value": "You are running the Client Health Score Agent workflow. Summarizes account health signals and recommends next actions."
+            },
+            {
+              "name": "primary_goal",
+              "value": "Summarizes account health signals and recommends next actions."
+            },
+            {
+              "name": "input_data",
+              "value": "Sample input for Client Health Score Agent: company=AI Kitz, audience=SMB founders, offer=AI automation services, channel=email"
+            },
+            {
+              "name": "output_format",
+              "value": "Return valid markdown with sections: Summary, Analysis, Deliverable, Next Steps."
+            },
+            {
+              "name": "quality_rules",
+              "value": "Be specific, practical, concise, and commercially useful. Avoid filler. Use strong structure."
+            }
+          ]
+        }
+      },
+      "id": "set-21",
+      "name": "Prepare Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        520,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $json;\nreturn [{json: {prompt: `You are the Client Health Score Agent. Mission: Summarizes account health signals and recommends next actions.\\n\\nBusiness context:\\n${d.business_context}\\n\\nInput:\\n${d.input_data}\\n\\nQuality rules:\\n${d.quality_rules}\\n\\nOutput format:\\n${d.output_format}`}}];"
+      },
+      "id": "code-21",
+      "name": "Build Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "chat",
+        "operation": "create",
+        "model": "gpt-4.1-mini",
+        "messages": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are a high-performance business AI agent specialized in Client Health Score Agent."
+            },
+            {
+              "role": "user",
+              "content": "={{$json.prompt}}"
+            }
+          ]
+        },
+        "simplify": true
+      },
+      "id": "openai-21",
+      "name": "OpenAI",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1020,
+        300
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "replace-with-openai-credential",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const out = $json.text || $json.message || JSON.stringify($json, null, 2); return [{json: {agent_output: out, status: 'ready'}}];"
+      },
+      "id": "final-21",
+      "name": "Finalize Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1260,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Prepare Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Input": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt": {
+      "main": [
+        [
+          {
+            "node": "OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI": {
+      "main": [
+        [
+          {
+            "node": "Finalize Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "agent-21"
+  }
+}

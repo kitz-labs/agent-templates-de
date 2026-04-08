@@ -1,0 +1,171 @@
+{
+  "name": "Client Onboarding Agent",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "35b53ef1-fadd-41ce-b5b0-499559746de6",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "agent_slug",
+              "value": "onboarding-agent"
+            },
+            {
+              "name": "agent_title",
+              "value": "Client Onboarding Agent"
+            },
+            {
+              "name": "agent_description",
+              "value": "Sammelt Onboarding-Daten, validiert Angaben und fasst den Startstatus zusammen."
+            },
+            {
+              "name": "system_prompt",
+              "value": "Du bist ein spezialisierter Business-Agent. Arbeite präzise, strukturiert und knapp. Antworte nur auf Basis der gegebenen Eingaben. Erfinde keine Fakten. Wenn Informationen fehlen, liste klar die fehlenden Daten auf und schlage die nächste sinnvolle Aktion vor. Liefere das Ergebnis in sauberem Markdown."
+            },
+            {
+              "name": "user_prompt_template",
+              "value": "Aufgabe: {{task}}\n\nZiel: {{goal}}\n\nKontext: {{context}}\n\nEingabedaten: {{input_data}}\n\nGewünschtes Ausgabeformat: {{output_format}}\n\nZusatzregeln: {{extra_rules}}"
+            }
+          ]
+        }
+      },
+      "id": "dedbafd2-8036-4c36-8ec5-e1b71ed15015",
+      "name": "Set Agent Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $json.input_data || 'ERSETZE_DIESEN_WERT';\n                        const task = $json.task || 'Bearbeite die Anfrage mit dem definierten Agenten.';\n                        const goal = $json.goal || 'Liefere ein sofort nutzbares Ergebnis.';\n                        const context = $json.context || 'Kein zusätzlicher Kontext angegeben.';\n                        const output_format = $json.output_format || 'Markdown mit Überschriften und Bulletpoints.';\n                        const extra_rules = $json.extra_rules || 'Kein Halluzinieren. Fehlende Daten explizit nennen.';\n                        const user_message = `Aufgabe: ${task}\n\nZiel: ${goal}\n\nKontext: ${context}\n\nEingabedaten: ${input}\n\nGewünschtes Ausgabeformat: ${output_format}\n\nZusatzregeln: ${extra_rules}`;\n                        return [{ json: { ...$json, input_data: input, task, goal, context, output_format, extra_rules, user_message } }];"
+      },
+      "id": "7f7d18ac-7e4b-43f1-98bd-98d1ff9e4f48",
+      "name": "Build Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.OPENAI_API_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $env.OPENAI_MODEL || 'gpt-4.1', instructions: $json.system_prompt, input: $json.user_message }) }}",
+        "options": {}
+      },
+      "id": "61c7a1dc-5f7d-46d4-9790-5c0f6968c1d7",
+      "name": "Call OpenAI Responses API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        980,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json;\n                        let text = '';\n                        if (Array.isArray(body.output)) {\n                          for (const item of body.output) {\n                            if (Array.isArray(item.content)) {\n                              for (const c of item.content) {\n                                if (c.type === 'output_text' && c.text) text += c.text + '\n';\n                              }\n                            }\n                          }\n                        }\n                        return [{ json: { result: text.trim(), raw_response: body } }];"
+      },
+      "id": "c17696e6-b326-4e3c-ba4d-8c634720f047",
+      "name": "Extract Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1240,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Agent Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Agent Config": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt": {
+      "main": [
+        [
+          {
+            "node": "Call OpenAI Responses API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call OpenAI Responses API": {
+      "main": [
+        [
+          {
+            "node": "Extract Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "active": false,
+  "versionId": "48ad9504-2ab0-46dd-85c0-0329b6adda11",
+  "id": "5caf6adb-d07e-436b-af57-624119142238",
+  "tags": [
+    "ai",
+    "template",
+    "onboarding-agent"
+  ]
+}

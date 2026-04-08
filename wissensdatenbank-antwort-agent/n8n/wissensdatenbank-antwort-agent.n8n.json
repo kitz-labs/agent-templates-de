@@ -1,0 +1,199 @@
+{
+  "name": "Knowledge Base Answer Agent",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "ba4cb027-aa95-4dca-b938-4c6f3307df6c",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "agent_slug",
+              "value": "knowledge-base-answer-agent"
+            },
+            {
+              "name": "agent_title",
+              "value": "Knowledge Base Answer Agent"
+            },
+            {
+              "name": "agent_description",
+              "value": "Erzeugt hilfreiche Antworten aus internen Wissensbausteinen inklusive Verweis auf Lücken."
+            },
+            {
+              "name": "system_prompt",
+              "value": "Du bist ein hochspezialisierter Business-Agent. Arbeite präzise, strukturiert, umsetzungsorientiert und ohne Halluzinationen. Nutze ausschließlich die bereitgestellten Eingaben. Wenn Daten fehlen oder unsicher sind, markiere sie explizit als offen. Antworte standardmäßig auf Deutsch, außer die Eingabe verlangt etwas anderes. Liefere Ergebnisse so, dass ein Team sie direkt weiterverwenden kann.\n\nRolle: Knowledge Base Answer Agent. Aufgabe: Erzeugt hilfreiche Antworten aus internen Wissensbausteinen inklusive Verweis auf Lücken. Arbeite immer in diesem Output-Rahmen: Answer, Steps, Used snippets, Missing info."
+            },
+            {
+              "name": "task",
+              "value": "Erstelle eine verlässliche Antwort aus den vorhandenen Wissensquellen."
+            },
+            {
+              "name": "goal",
+              "value": "Mitarbeiter oder Kunden schnell mit korrekten Antworten versorgen."
+            },
+            {
+              "name": "context",
+              "value": "Interne Wissensbasis für Produkt, Prozesse und Support."
+            },
+            {
+              "name": "input_data",
+              "value": "{\n  \"question\": \"Wie setze ich den API-Key für das n8n Template?\",\n  \"knowledge_snippets\": [\n    \"In n8n kann der OpenAI API Key als Umgebungsvariable OPENAI_API_KEY gesetzt werden.\",\n    \"Alternativ kann ein Credential für HTTP Requests verwendet werden.\",\n    \"Nach dem Import müssen Modellname und Endpunkt geprüft werden.\"\n  ]\n}"
+            },
+            {
+              "name": "output_format",
+              "value": "Markdown mit klaren Überschriften und Bulletpoints"
+            },
+            {
+              "name": "output_schema",
+              "value": "\n- Answer\n- Steps\n- Used snippets\n- Missing info"
+            },
+            {
+              "name": "extra_rules",
+              "value": "Nur aus Wissensbasis antworten."
+            },
+            {
+              "name": "sample_customer_value",
+              "value": "Dieser Agent beantwortet Fragen auf Basis vorhandener Wissensbausteine."
+            }
+          ]
+        }
+      },
+      "id": "e0b913fb-bfd3-4f78-9df5-f751921b64ab",
+      "name": "Set Agent Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const user_message = `Aufgabe: ${$json.task}\n\nZiel: ${$json.goal}\n\nKontext: ${$json.context}\n\nEingabedaten (JSON oder Text):\n${$json.input_data}\n\nErwartete Ausgabebausteine:\n${$json.output_schema}\n\nZusatzregeln:\n${$json.extra_rules}`;\n\nreturn [{\n  json: {\n    ...$json,\n    user_message,\n    import_note: 'Nach dem Import nur OPENAI_API_KEY bzw. HTTP Credential und optional OPENAI_MODEL anpassen.'\n  }\n}];"
+      },
+      "id": "7701d203-21c5-4e51-b3f3-10aaef17ff63",
+      "name": "Build Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.OPENAI_API_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $env.OPENAI_MODEL || 'gpt-4.1', instructions: $json.system_prompt, input: $json.user_message }) }}",
+        "options": {}
+      },
+      "id": "998f883e-a753-4269-af8d-0a27ecb93d47",
+      "name": "Call OpenAI Responses API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json;\n                let text = '';\n                if (Array.isArray(body.output)) {\n                  for (const item of body.output) {\n                    if (Array.isArray(item.content)) {\n                      for (const c of item.content) {\n                        if (c.type === 'output_text' && c.text) text += c.text + '\n';\n                      }\n                    }\n                  }\n                }\n                return [{\n                  json: {\n                    agent: $('Set Agent Input').first().json.agent_title,\n                    result: text.trim(),\n                    raw_response: body\n                  }\n                }];"
+      },
+      "id": "280ca25f-324c-4500-8b1d-641965ec44cc",
+      "name": "Extract Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        320
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Agent Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Agent Input": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt": {
+      "main": [
+        [
+          {
+            "node": "Call OpenAI Responses API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call OpenAI Responses API": {
+      "main": [
+        [
+          {
+            "node": "Extract Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "active": false,
+  "versionId": "3f845a81-c1f8-40b4-9ec7-158658e0da3e",
+  "id": "2511d7ae-d531-4725-b1f1-ef786febc6b0",
+  "tags": [
+    "ai",
+    "template",
+    "knowledge-base-answer-agent"
+  ]
+}

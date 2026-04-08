@@ -1,0 +1,199 @@
+{
+  "name": "FAQ Chat Agent",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "38686a45-d290-4fad-9eeb-528a7ecde630",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "agent_slug",
+              "value": "faq-chat-agent"
+            },
+            {
+              "name": "agent_title",
+              "value": "FAQ Chat Agent"
+            },
+            {
+              "name": "agent_description",
+              "value": "Beantwortet häufige Kundenfragen auf Basis vorgegebener Wissensbausteine."
+            },
+            {
+              "name": "system_prompt",
+              "value": "Du bist ein hochspezialisierter Business-Agent. Arbeite präzise, strukturiert, umsetzungsorientiert und ohne Halluzinationen. Nutze ausschließlich die bereitgestellten Eingaben. Wenn Daten fehlen oder unsicher sind, markiere sie explizit als offen. Antworte standardmäßig auf Deutsch, außer die Eingabe verlangt etwas anderes. Liefere Ergebnisse so, dass ein Team sie direkt weiterverwenden kann.\n\nRolle: FAQ Chat Agent. Aufgabe: Beantwortet häufige Kundenfragen auf Basis vorgegebener Wissensbausteine. Arbeite immer in diesem Output-Rahmen: Final answer, Used knowledge, Unknown / needs human follow-up, Suggested CTA."
+            },
+            {
+              "name": "task",
+              "value": "Erstelle eine präzise FAQ-Antwort aus der Wissensbasis und markiere Unsicherheiten."
+            },
+            {
+              "name": "goal",
+              "value": "Schnelle, konsistente Antworten für Kundenservice und Website-Chat."
+            },
+            {
+              "name": "context",
+              "value": "Wissensbasis: Preise auf Anfrage, kostenlose Erstberatung 30 Minuten, Implementierungszeit meist 7-21 Tage, Support per E-Mail und Slack ab Pro Paket."
+            },
+            {
+              "name": "input_data",
+              "value": "{\n  \"customer_question\": \"Wie schnell könnt ihr einen AI Agent für unseren Support live bringen und gibt es Slack Support?\",\n  \"language\": \"de\",\n  \"knowledge_snippets\": [\n    \"Erstberatung kostenlos 30 Minuten.\",\n    \"Implementierung Standardprojekte 7-21 Tage.\",\n    \"Slack Support ab Pro Paket verfügbar.\",\n    \"Preise hängen vom Scope ab und werden individuell kalkuliert.\"\n  ]\n}"
+            },
+            {
+              "name": "output_format",
+              "value": "Markdown mit klaren Überschriften und Bulletpoints"
+            },
+            {
+              "name": "output_schema",
+              "value": "\n- Final answer\n- Used knowledge\n- Unknown / needs human follow-up\n- Suggested CTA"
+            },
+            {
+              "name": "extra_rules",
+              "value": "Nur auf Basis der Snippets antworten. Nicht raten."
+            },
+            {
+              "name": "sample_customer_value",
+              "value": "Dieser Agent beantwortet FAQs konsistent und ohne Halluzinationen."
+            }
+          ]
+        }
+      },
+      "id": "5f3f9f6f-1b0e-4829-b9c9-650ab148489a",
+      "name": "Set Agent Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const user_message = `Aufgabe: ${$json.task}\n\nZiel: ${$json.goal}\n\nKontext: ${$json.context}\n\nEingabedaten (JSON oder Text):\n${$json.input_data}\n\nErwartete Ausgabebausteine:\n${$json.output_schema}\n\nZusatzregeln:\n${$json.extra_rules}`;\n\nreturn [{\n  json: {\n    ...$json,\n    user_message,\n    import_note: 'Nach dem Import nur OPENAI_API_KEY bzw. HTTP Credential und optional OPENAI_MODEL anpassen.'\n  }\n}];"
+      },
+      "id": "e9bea9b9-0eb4-4e55-b06d-1083d8e873bf",
+      "name": "Build Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.OPENAI_API_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $env.OPENAI_MODEL || 'gpt-4.1', instructions: $json.system_prompt, input: $json.user_message }) }}",
+        "options": {}
+      },
+      "id": "1b5cb1d0-9e0f-4d62-927b-0947972aa90d",
+      "name": "Call OpenAI Responses API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json;\n                let text = '';\n                if (Array.isArray(body.output)) {\n                  for (const item of body.output) {\n                    if (Array.isArray(item.content)) {\n                      for (const c of item.content) {\n                        if (c.type === 'output_text' && c.text) text += c.text + '\n';\n                      }\n                    }\n                  }\n                }\n                return [{\n                  json: {\n                    agent: $('Set Agent Input').first().json.agent_title,\n                    result: text.trim(),\n                    raw_response: body\n                  }\n                }];"
+      },
+      "id": "ac8130ea-ffff-4ea6-a3f6-f0b5c01e7b4d",
+      "name": "Extract Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        320
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Agent Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Agent Input": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt": {
+      "main": [
+        [
+          {
+            "node": "Call OpenAI Responses API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call OpenAI Responses API": {
+      "main": [
+        [
+          {
+            "node": "Extract Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "active": false,
+  "versionId": "5b01c61d-2029-4607-8f6a-3c598b5ea84b",
+  "id": "d7d7a901-d4ea-4ba7-a98d-350bf2d42af8",
+  "tags": [
+    "ai",
+    "template",
+    "faq-chat-agent"
+  ]
+}

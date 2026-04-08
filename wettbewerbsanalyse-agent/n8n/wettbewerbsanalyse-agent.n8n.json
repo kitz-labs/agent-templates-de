@@ -1,0 +1,199 @@
+{
+  "name": "Competitor Analysis Agent",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "3f820cab-6b50-4707-bc5c-e31135b57b2c",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "agent_slug",
+              "value": "competitor-analysis-agent"
+            },
+            {
+              "name": "agent_title",
+              "value": "Competitor Analysis Agent"
+            },
+            {
+              "name": "agent_description",
+              "value": "Vergleicht Wettbewerber nach Positionierung, Angebot, Messaging und Chancen für Differenzierung."
+            },
+            {
+              "name": "system_prompt",
+              "value": "Du bist ein hochspezialisierter Business-Agent. Arbeite präzise, strukturiert, umsetzungsorientiert und ohne Halluzinationen. Nutze ausschließlich die bereitgestellten Eingaben. Wenn Daten fehlen oder unsicher sind, markiere sie explizit als offen. Antworte standardmäßig auf Deutsch, außer die Eingabe verlangt etwas anderes. Liefere Ergebnisse so, dass ein Team sie direkt weiterverwenden kann.\n\nRolle: Competitor Analysis Agent. Aufgabe: Vergleicht Wettbewerber nach Positionierung, Angebot, Messaging und Chancen für Differenzierung. Arbeite immer in diesem Output-Rahmen: Competitor snapshot, Pattern across market, Differentiators, Weak spots to exploit, Messaging recommendations."
+            },
+            {
+              "name": "task",
+              "value": "Analysiere die Wettbewerber und identifiziere Differenzierungschancen."
+            },
+            {
+              "name": "goal",
+              "value": "Messaging und Angebot strategisch schärfen."
+            },
+            {
+              "name": "context",
+              "value": "Eigene Firma verkauft AI Agent Implementierungen für KMU im DACH-Raum."
+            },
+            {
+              "name": "input_data",
+              "value": "{\n  \"competitors\": [\n    {\n      \"name\": \"Agentur A\",\n      \"positioning\": \"AI Automation für Mittelstand\",\n      \"pricing\": \"ab 8.000 EUR\",\n      \"strengths\": [\n        \"starke Cases\",\n        \"klarer Prozess\"\n      ],\n      \"weaknesses\": [\n        \"wenig technische Tiefe kommuniziert\"\n      ]\n    },\n    {\n      \"name\": \"Agentur B\",\n      \"positioning\": \"Chatbots für E-Commerce\",\n      \"pricing\": \"unklar\",\n      \"strengths\": [\n        \"starke Social Präsenz\"\n      ],\n      \"weaknesses\": [\n        \"sehr allgemein\"\n      ]\n    }\n  ],\n  \"our_offer\": \"maßgeschneiderte AI Agent Systeme mit n8n, Flowise und OpenAI\"\n}"
+            },
+            {
+              "name": "output_format",
+              "value": "Markdown mit klaren Überschriften und Bulletpoints"
+            },
+            {
+              "name": "output_schema",
+              "value": "\n- Competitor snapshot\n- Pattern across market\n- Differentiators\n- Weak spots to exploit\n- Messaging recommendations"
+            },
+            {
+              "name": "extra_rules",
+              "value": "Objektiv analysieren, keine unsauberen Behauptungen."
+            },
+            {
+              "name": "sample_customer_value",
+              "value": "Dieser Agent erstellt klare Wettbewerbsanalysen."
+            }
+          ]
+        }
+      },
+      "id": "d2929c71-fbb0-4616-8646-c72d50e3c0b6",
+      "name": "Set Agent Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const user_message = `Aufgabe: ${$json.task}\n\nZiel: ${$json.goal}\n\nKontext: ${$json.context}\n\nEingabedaten (JSON oder Text):\n${$json.input_data}\n\nErwartete Ausgabebausteine:\n${$json.output_schema}\n\nZusatzregeln:\n${$json.extra_rules}`;\n\nreturn [{\n  json: {\n    ...$json,\n    user_message,\n    import_note: 'Nach dem Import nur OPENAI_API_KEY bzw. HTTP Credential und optional OPENAI_MODEL anpassen.'\n  }\n}];"
+      },
+      "id": "7ed6ed5f-f6a8-449a-99d4-e0f592e05267",
+      "name": "Build Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.OPENAI_API_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $env.OPENAI_MODEL || 'gpt-4.1', instructions: $json.system_prompt, input: $json.user_message }) }}",
+        "options": {}
+      },
+      "id": "75cd2051-3dd6-4202-8ba8-ca2eec571f93",
+      "name": "Call OpenAI Responses API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json;\n                let text = '';\n                if (Array.isArray(body.output)) {\n                  for (const item of body.output) {\n                    if (Array.isArray(item.content)) {\n                      for (const c of item.content) {\n                        if (c.type === 'output_text' && c.text) text += c.text + '\n';\n                      }\n                    }\n                  }\n                }\n                return [{\n                  json: {\n                    agent: $('Set Agent Input').first().json.agent_title,\n                    result: text.trim(),\n                    raw_response: body\n                  }\n                }];"
+      },
+      "id": "a450d68b-6d27-45f2-93d4-8e9500ae5448",
+      "name": "Extract Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        320
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Agent Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Agent Input": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt": {
+      "main": [
+        [
+          {
+            "node": "Call OpenAI Responses API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call OpenAI Responses API": {
+      "main": [
+        [
+          {
+            "node": "Extract Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "active": false,
+  "versionId": "9fb7b497-56ee-4ae3-abcc-9afbf36a988e",
+  "id": "475c9801-f617-4e1e-905d-b1b670ea0dc2",
+  "tags": [
+    "ai",
+    "template",
+    "competitor-analysis-agent"
+  ]
+}

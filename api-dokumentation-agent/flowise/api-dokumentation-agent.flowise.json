@@ -1,0 +1,71 @@
+{
+  "name": "API Documentation Agent",
+  "type": "CHATFLOW",
+  "description": "Turns endpoint notes into consistent developer-facing API docs.",
+  "flowData": {
+    "nodes": [
+      {
+        "id": "system-31",
+        "type": "customNode",
+        "data": {
+          "label": "System Prompt",
+          "category": "prompts",
+          "inputs": {
+            "systemMessage": "You are the API Documentation Agent. Turns endpoint notes into consistent developer-facing API docs. Always return practical, structured, high-quality output."
+          }
+        }
+      },
+      {
+        "id": "llm-31",
+        "type": "customNode",
+        "data": {
+          "label": "ChatOpenAI",
+          "category": "llm",
+          "inputs": {
+            "modelName": "gpt-4.1-mini",
+            "temperature": 0.3,
+            "apiKey": "{{OPENAI_API_KEY}}"
+          }
+        }
+      },
+      {
+        "id": "prompt-31",
+        "type": "customNode",
+        "data": {
+          "label": "User Input Template",
+          "category": "chains",
+          "inputs": {
+            "template": "Task: Turns endpoint notes into consistent developer-facing API docs.\n\nBusiness context: A small to midsize business wants fast, professional results.\n\nInput variables:\n- company\n- audience\n- offer\n- goal\n- extra_notes\n\nReturn markdown with: Summary, Deliverable, Recommendations."
+          }
+        }
+      },
+      {
+        "id": "output-31",
+        "type": "customNode",
+        "data": {
+          "label": "Output Parser",
+          "category": "output",
+          "inputs": {
+            "format": "markdown"
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "system-31",
+        "target": "llm-31"
+      },
+      {
+        "source": "prompt-31",
+        "target": "llm-31"
+      },
+      {
+        "source": "llm-31",
+        "target": "output-31"
+      }
+    ]
+  },
+  "deployed": false,
+  "isPublic": false
+}

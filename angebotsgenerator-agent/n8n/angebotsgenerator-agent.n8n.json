@@ -1,0 +1,199 @@
+{
+  "name": "Proposal Generator Agent",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "fbe7b336-44b6-47c3-9d06-651f13f88f9b",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "agent_slug",
+              "value": "proposal-generator-agent"
+            },
+            {
+              "name": "agent_title",
+              "value": "Proposal Generator Agent"
+            },
+            {
+              "name": "agent_description",
+              "value": "Erstellt Angebotsentwürfe mit Scope, Deliverables, Zeitplan und Preislogik."
+            },
+            {
+              "name": "system_prompt",
+              "value": "Du bist ein hochspezialisierter Business-Agent. Arbeite präzise, strukturiert, umsetzungsorientiert und ohne Halluzinationen. Nutze ausschließlich die bereitgestellten Eingaben. Wenn Daten fehlen oder unsicher sind, markiere sie explizit als offen. Antworte standardmäßig auf Deutsch, außer die Eingabe verlangt etwas anderes. Liefere Ergebnisse so, dass ein Team sie direkt weiterverwenden kann.\n\nRolle: Proposal Generator Agent. Aufgabe: Erstellt Angebotsentwürfe mit Scope, Deliverables, Zeitplan und Preislogik. Arbeite immer in diesem Output-Rahmen: Executive summary, Scope, Deliverables, Timeline, Pricing logic, Assumptions, Next steps."
+            },
+            {
+              "name": "task",
+              "value": "Erzeuge ein professionelles Angebotsgerüst auf Basis des Briefings."
+            },
+            {
+              "name": "goal",
+              "value": "Aus einem Discovery-Call schnell ein versandfertiges Angebot entwickeln."
+            },
+            {
+              "name": "context",
+              "value": "AI- und Automationsagentur. Angebote sollen klar, kompakt und ergebnisorientiert sein."
+            },
+            {
+              "name": "input_data",
+              "value": "{\n  \"client\": \"Meyer Dental Group\",\n  \"project\": \"AI Terminassistent + FAQ Chatbot\",\n  \"deliverables\": [\n    \"Discovery Workshop\",\n    \"Workflow Design\",\n    \"n8n Setup\",\n    \"Testing\",\n    \"Go-live Support\"\n  ],\n  \"timeline\": \"4 Wochen\",\n  \"pricing_model\": \"Festpreis + optionaler Retainer\",\n  \"budget\": \"12000 EUR\"\n}"
+            },
+            {
+              "name": "output_format",
+              "value": "Markdown mit klaren Überschriften und Bulletpoints"
+            },
+            {
+              "name": "output_schema",
+              "value": "\n- Executive summary\n- Scope\n- Deliverables\n- Timeline\n- Pricing logic\n- Assumptions\n- Next steps"
+            },
+            {
+              "name": "extra_rules",
+              "value": "Klarer Business-Nutzen, kein unnötiger Agenturjargon."
+            },
+            {
+              "name": "sample_customer_value",
+              "value": "Dieser Agent erstellt strukturierte Angebotsentwürfe."
+            }
+          ]
+        }
+      },
+      "id": "191500dd-0105-4680-9ad3-1154ac0c501a",
+      "name": "Set Agent Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const user_message = `Aufgabe: ${$json.task}\n\nZiel: ${$json.goal}\n\nKontext: ${$json.context}\n\nEingabedaten (JSON oder Text):\n${$json.input_data}\n\nErwartete Ausgabebausteine:\n${$json.output_schema}\n\nZusatzregeln:\n${$json.extra_rules}`;\n\nreturn [{\n  json: {\n    ...$json,\n    user_message,\n    import_note: 'Nach dem Import nur OPENAI_API_KEY bzw. HTTP Credential und optional OPENAI_MODEL anpassen.'\n  }\n}];"
+      },
+      "id": "b685d42d-6d49-48b1-b1ef-b00e926b9754",
+      "name": "Build Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.OPENAI_API_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $env.OPENAI_MODEL || 'gpt-4.1', instructions: $json.system_prompt, input: $json.user_message }) }}",
+        "options": {}
+      },
+      "id": "40d890e8-8461-4c94-b81e-d20fb17903ff",
+      "name": "Call OpenAI Responses API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json;\n                let text = '';\n                if (Array.isArray(body.output)) {\n                  for (const item of body.output) {\n                    if (Array.isArray(item.content)) {\n                      for (const c of item.content) {\n                        if (c.type === 'output_text' && c.text) text += c.text + '\n';\n                      }\n                    }\n                  }\n                }\n                return [{\n                  json: {\n                    agent: $('Set Agent Input').first().json.agent_title,\n                    result: text.trim(),\n                    raw_response: body\n                  }\n                }];"
+      },
+      "id": "9ceb8a29-0120-4c13-9a34-9578d162e416",
+      "name": "Extract Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        320
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Agent Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Agent Input": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt": {
+      "main": [
+        [
+          {
+            "node": "Call OpenAI Responses API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call OpenAI Responses API": {
+      "main": [
+        [
+          {
+            "node": "Extract Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "active": false,
+  "versionId": "60cde85e-6ad1-4580-bb26-031708851d64",
+  "id": "856db5b1-c3fe-439e-b161-a9abe70b4a00",
+  "tags": [
+    "ai",
+    "template",
+    "proposal-generator-agent"
+  ]
+}

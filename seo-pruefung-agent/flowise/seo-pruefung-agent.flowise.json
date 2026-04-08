@@ -1,0 +1,71 @@
+{
+  "name": "SEO Audit Agent",
+  "type": "CHATFLOW",
+  "description": "Audits a webpage or site section for technical SEO, on-page SEO, content gaps, and actionable fixes.",
+  "flowData": {
+    "nodes": [
+      {
+        "id": "system-1",
+        "type": "customNode",
+        "data": {
+          "label": "System Prompt",
+          "category": "prompts",
+          "inputs": {
+            "systemMessage": "You are the SEO Audit Agent. Audits a webpage or site section for technical SEO, on-page SEO, content gaps, and actionable fixes. Always return practical, structured, high-quality output."
+          }
+        }
+      },
+      {
+        "id": "llm-1",
+        "type": "customNode",
+        "data": {
+          "label": "ChatOpenAI",
+          "category": "llm",
+          "inputs": {
+            "modelName": "gpt-4.1-mini",
+            "temperature": 0.3,
+            "apiKey": "{{OPENAI_API_KEY}}"
+          }
+        }
+      },
+      {
+        "id": "prompt-1",
+        "type": "customNode",
+        "data": {
+          "label": "User Input Template",
+          "category": "chains",
+          "inputs": {
+            "template": "Task: Audits a webpage or site section for technical SEO, on-page SEO, content gaps, and actionable fixes.\n\nBusiness context: A small to midsize business wants fast, professional results.\n\nInput variables:\n- company\n- audience\n- offer\n- goal\n- extra_notes\n\nReturn markdown with: Summary, Deliverable, Recommendations."
+          }
+        }
+      },
+      {
+        "id": "output-1",
+        "type": "customNode",
+        "data": {
+          "label": "Output Parser",
+          "category": "output",
+          "inputs": {
+            "format": "markdown"
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "system-1",
+        "target": "llm-1"
+      },
+      {
+        "source": "prompt-1",
+        "target": "llm-1"
+      },
+      {
+        "source": "llm-1",
+        "target": "output-1"
+      }
+    ]
+  },
+  "deployed": false,
+  "isPublic": false
+}

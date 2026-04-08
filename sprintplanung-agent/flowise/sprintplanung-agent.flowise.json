@@ -1,0 +1,71 @@
+{
+  "name": "Sprint Planning Agent",
+  "type": "CHATFLOW",
+  "description": "Breaks initiatives into implementation tasks, risks, and priorities.",
+  "flowData": {
+    "nodes": [
+      {
+        "id": "system-33",
+        "type": "customNode",
+        "data": {
+          "label": "System Prompt",
+          "category": "prompts",
+          "inputs": {
+            "systemMessage": "You are the Sprint Planning Agent. Breaks initiatives into implementation tasks, risks, and priorities. Always return practical, structured, high-quality output."
+          }
+        }
+      },
+      {
+        "id": "llm-33",
+        "type": "customNode",
+        "data": {
+          "label": "ChatOpenAI",
+          "category": "llm",
+          "inputs": {
+            "modelName": "gpt-4.1-mini",
+            "temperature": 0.3,
+            "apiKey": "{{OPENAI_API_KEY}}"
+          }
+        }
+      },
+      {
+        "id": "prompt-33",
+        "type": "customNode",
+        "data": {
+          "label": "User Input Template",
+          "category": "chains",
+          "inputs": {
+            "template": "Task: Breaks initiatives into implementation tasks, risks, and priorities.\n\nBusiness context: A small to midsize business wants fast, professional results.\n\nInput variables:\n- company\n- audience\n- offer\n- goal\n- extra_notes\n\nReturn markdown with: Summary, Deliverable, Recommendations."
+          }
+        }
+      },
+      {
+        "id": "output-33",
+        "type": "customNode",
+        "data": {
+          "label": "Output Parser",
+          "category": "output",
+          "inputs": {
+            "format": "markdown"
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "system-33",
+        "target": "llm-33"
+      },
+      {
+        "source": "prompt-33",
+        "target": "llm-33"
+      },
+      {
+        "source": "llm-33",
+        "target": "output-33"
+      }
+    ]
+  },
+  "deployed": false,
+  "isPublic": false
+}

@@ -1,0 +1,199 @@
+{
+  "name": "CRM Note Agent",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "d7b67fbd-aebe-4d52-859a-fce6f6e87ada",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "agent_slug",
+              "value": "crm-note-agent"
+            },
+            {
+              "name": "agent_title",
+              "value": "CRM Note Agent"
+            },
+            {
+              "name": "agent_description",
+              "value": "Verdichtet Gespräche oder Nachrichten in saubere CRM-Notizen."
+            },
+            {
+              "name": "system_prompt",
+              "value": "Du bist ein hochspezialisierter Business-Agent. Arbeite präzise, strukturiert, umsetzungsorientiert und ohne Halluzinationen. Nutze ausschließlich die bereitgestellten Eingaben. Wenn Daten fehlen oder unsicher sind, markiere sie explizit als offen. Antworte standardmäßig auf Deutsch, außer die Eingabe verlangt etwas anderes. Liefere Ergebnisse so, dass ein Team sie direkt weiterverwenden kann.\n\nRolle: CRM Note Agent. Aufgabe: Verdichtet Gespräche oder Nachrichten in saubere CRM-Notizen. Arbeite immer in diesem Output-Rahmen: CRM note, Key facts, Next step, Risk / blocker."
+            },
+            {
+              "name": "task",
+              "value": "Formuliere eine CRM-Notiz aus dem Gesprächsverlauf."
+            },
+            {
+              "name": "goal",
+              "value": "Klares Follow-up und saubere Account-Historie sichern."
+            },
+            {
+              "name": "context",
+              "value": "CRM-Nutzung im Vertrieb. Notizen sollen knapp, eindeutig und handlungsorientiert sein."
+            },
+            {
+              "name": "input_data",
+              "value": "{\n  \"account\": \"Rosenberg IT\",\n  \"call_notes\": \"Prospekt interessiert an AI FAQ Chat und Lead Routing. Budget wahrscheinlich Q2 verfügbar. Geschäftsführer will erst interne Zustimmung vom Sales Team. Nächster Kontakt in 2 Wochen sinnvoll.\",\n  \"sales_rep\": \"Markus\"\n}"
+            },
+            {
+              "name": "output_format",
+              "value": "Markdown mit klaren Überschriften und Bulletpoints"
+            },
+            {
+              "name": "output_schema",
+              "value": "\n- CRM note\n- Key facts\n- Next step\n- Risk / blocker"
+            },
+            {
+              "name": "extra_rules",
+              "value": "Kurz und CRM-tauglich."
+            },
+            {
+              "name": "sample_customer_value",
+              "value": "Dieser Agent erstellt saubere CRM-Notizen."
+            }
+          ]
+        }
+      },
+      "id": "9c7c8f04-5057-43e7-92fc-997d27410663",
+      "name": "Set Agent Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const user_message = `Aufgabe: ${$json.task}\n\nZiel: ${$json.goal}\n\nKontext: ${$json.context}\n\nEingabedaten (JSON oder Text):\n${$json.input_data}\n\nErwartete Ausgabebausteine:\n${$json.output_schema}\n\nZusatzregeln:\n${$json.extra_rules}`;\n\nreturn [{\n  json: {\n    ...$json,\n    user_message,\n    import_note: 'Nach dem Import nur OPENAI_API_KEY bzw. HTTP Credential und optional OPENAI_MODEL anpassen.'\n  }\n}];"
+      },
+      "id": "8aa19d93-3c1a-4c81-8b08-beffee910e37",
+      "name": "Build Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.OPENAI_API_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $env.OPENAI_MODEL || 'gpt-4.1', instructions: $json.system_prompt, input: $json.user_message }) }}",
+        "options": {}
+      },
+      "id": "5d4737f6-2228-4592-98c6-117445bf6569",
+      "name": "Call OpenAI Responses API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json;\n                let text = '';\n                if (Array.isArray(body.output)) {\n                  for (const item of body.output) {\n                    if (Array.isArray(item.content)) {\n                      for (const c of item.content) {\n                        if (c.type === 'output_text' && c.text) text += c.text + '\n';\n                      }\n                    }\n                  }\n                }\n                return [{\n                  json: {\n                    agent: $('Set Agent Input').first().json.agent_title,\n                    result: text.trim(),\n                    raw_response: body\n                  }\n                }];"
+      },
+      "id": "7dfef987-e76e-4ac2-b1ca-588b038c8f97",
+      "name": "Extract Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        320
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Agent Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Agent Input": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt": {
+      "main": [
+        [
+          {
+            "node": "Call OpenAI Responses API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call OpenAI Responses API": {
+      "main": [
+        [
+          {
+            "node": "Extract Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "active": false,
+  "versionId": "36a5e5ea-ac3d-49e7-8e5b-a27d0312a925",
+  "id": "c791681d-04c1-4cb9-8f28-6a8c8a31e481",
+  "tags": [
+    "ai",
+    "template",
+    "crm-note-agent"
+  ]
+}

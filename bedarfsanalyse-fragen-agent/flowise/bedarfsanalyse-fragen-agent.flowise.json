@@ -1,0 +1,71 @@
+{
+  "name": "Discovery Question Agent",
+  "type": "CHATFLOW",
+  "description": "Builds tailored discovery questions for qualification calls.",
+  "flowData": {
+    "nodes": [
+      {
+        "id": "system-19",
+        "type": "customNode",
+        "data": {
+          "label": "System Prompt",
+          "category": "prompts",
+          "inputs": {
+            "systemMessage": "You are the Discovery Question Agent. Builds tailored discovery questions for qualification calls. Always return practical, structured, high-quality output."
+          }
+        }
+      },
+      {
+        "id": "llm-19",
+        "type": "customNode",
+        "data": {
+          "label": "ChatOpenAI",
+          "category": "llm",
+          "inputs": {
+            "modelName": "gpt-4.1-mini",
+            "temperature": 0.3,
+            "apiKey": "{{OPENAI_API_KEY}}"
+          }
+        }
+      },
+      {
+        "id": "prompt-19",
+        "type": "customNode",
+        "data": {
+          "label": "User Input Template",
+          "category": "chains",
+          "inputs": {
+            "template": "Task: Builds tailored discovery questions for qualification calls.\n\nBusiness context: A small to midsize business wants fast, professional results.\n\nInput variables:\n- company\n- audience\n- offer\n- goal\n- extra_notes\n\nReturn markdown with: Summary, Deliverable, Recommendations."
+          }
+        }
+      },
+      {
+        "id": "output-19",
+        "type": "customNode",
+        "data": {
+          "label": "Output Parser",
+          "category": "output",
+          "inputs": {
+            "format": "markdown"
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "system-19",
+        "target": "llm-19"
+      },
+      {
+        "source": "prompt-19",
+        "target": "llm-19"
+      },
+      {
+        "source": "llm-19",
+        "target": "output-19"
+      }
+    ]
+  },
+  "deployed": false,
+  "isPublic": false
+}

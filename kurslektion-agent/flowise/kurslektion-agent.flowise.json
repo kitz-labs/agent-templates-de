@@ -1,0 +1,71 @@
+{
+  "name": "Course Lesson Agent",
+  "type": "CHATFLOW",
+  "description": "Generates lesson plans, exercises, and learning objectives.",
+  "flowData": {
+    "nodes": [
+      {
+        "id": "system-36",
+        "type": "customNode",
+        "data": {
+          "label": "System Prompt",
+          "category": "prompts",
+          "inputs": {
+            "systemMessage": "You are the Course Lesson Agent. Generates lesson plans, exercises, and learning objectives. Always return practical, structured, high-quality output."
+          }
+        }
+      },
+      {
+        "id": "llm-36",
+        "type": "customNode",
+        "data": {
+          "label": "ChatOpenAI",
+          "category": "llm",
+          "inputs": {
+            "modelName": "gpt-4.1-mini",
+            "temperature": 0.3,
+            "apiKey": "{{OPENAI_API_KEY}}"
+          }
+        }
+      },
+      {
+        "id": "prompt-36",
+        "type": "customNode",
+        "data": {
+          "label": "User Input Template",
+          "category": "chains",
+          "inputs": {
+            "template": "Task: Generates lesson plans, exercises, and learning objectives.\n\nBusiness context: A small to midsize business wants fast, professional results.\n\nInput variables:\n- company\n- audience\n- offer\n- goal\n- extra_notes\n\nReturn markdown with: Summary, Deliverable, Recommendations."
+          }
+        }
+      },
+      {
+        "id": "output-36",
+        "type": "customNode",
+        "data": {
+          "label": "Output Parser",
+          "category": "output",
+          "inputs": {
+            "format": "markdown"
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "system-36",
+        "target": "llm-36"
+      },
+      {
+        "source": "prompt-36",
+        "target": "llm-36"
+      },
+      {
+        "source": "llm-36",
+        "target": "output-36"
+      }
+    ]
+  },
+  "deployed": false,
+  "isPublic": false
+}

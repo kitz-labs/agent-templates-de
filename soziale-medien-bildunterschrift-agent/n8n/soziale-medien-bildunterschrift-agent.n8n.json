@@ -1,0 +1,171 @@
+{
+  "name": "Social Media Caption Agent",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "5361e7c6-8746-4b14-b2e2-93b8ddc0525d",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "agent_slug",
+              "value": "social-media-caption-agent"
+            },
+            {
+              "name": "agent_title",
+              "value": "Social Media Caption Agent"
+            },
+            {
+              "name": "agent_description",
+              "value": "Generiert kanaloptimierte Captions mit CTA und Varianten."
+            },
+            {
+              "name": "system_prompt",
+              "value": "Du bist ein spezialisierter Business-Agent. Arbeite präzise, strukturiert und knapp. Antworte nur auf Basis der gegebenen Eingaben. Erfinde keine Fakten. Wenn Informationen fehlen, liste klar die fehlenden Daten auf und schlage die nächste sinnvolle Aktion vor. Liefere das Ergebnis in sauberem Markdown."
+            },
+            {
+              "name": "user_prompt_template",
+              "value": "Aufgabe: {{task}}\n\nZiel: {{goal}}\n\nKontext: {{context}}\n\nEingabedaten: {{input_data}}\n\nGewünschtes Ausgabeformat: {{output_format}}\n\nZusatzregeln: {{extra_rules}}"
+            }
+          ]
+        }
+      },
+      "id": "a10ca332-2b8a-4b0e-8cb5-b536c1067141",
+      "name": "Set Agent Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $json.input_data || 'ERSETZE_DIESEN_WERT';\n                        const task = $json.task || 'Bearbeite die Anfrage mit dem definierten Agenten.';\n                        const goal = $json.goal || 'Liefere ein sofort nutzbares Ergebnis.';\n                        const context = $json.context || 'Kein zusätzlicher Kontext angegeben.';\n                        const output_format = $json.output_format || 'Markdown mit Überschriften und Bulletpoints.';\n                        const extra_rules = $json.extra_rules || 'Kein Halluzinieren. Fehlende Daten explizit nennen.';\n                        const user_message = `Aufgabe: ${task}\n\nZiel: ${goal}\n\nKontext: ${context}\n\nEingabedaten: ${input}\n\nGewünschtes Ausgabeformat: ${output_format}\n\nZusatzregeln: ${extra_rules}`;\n                        return [{ json: { ...$json, input_data: input, task, goal, context, output_format, extra_rules, user_message } }];"
+      },
+      "id": "5f5b207e-87f2-4d8f-8417-89d8ab9eb6a9",
+      "name": "Build Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.OPENAI_API_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $env.OPENAI_MODEL || 'gpt-4.1', instructions: $json.system_prompt, input: $json.user_message }) }}",
+        "options": {}
+      },
+      "id": "fd1af96d-2b01-44bd-a53a-f9d08ce17fa5",
+      "name": "Call OpenAI Responses API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        980,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json;\n                        let text = '';\n                        if (Array.isArray(body.output)) {\n                          for (const item of body.output) {\n                            if (Array.isArray(item.content)) {\n                              for (const c of item.content) {\n                                if (c.type === 'output_text' && c.text) text += c.text + '\n';\n                              }\n                            }\n                          }\n                        }\n                        return [{ json: { result: text.trim(), raw_response: body } }];"
+      },
+      "id": "c41d472f-730e-4882-8a44-637a7997a51b",
+      "name": "Extract Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1240,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Agent Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Agent Config": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt": {
+      "main": [
+        [
+          {
+            "node": "Call OpenAI Responses API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call OpenAI Responses API": {
+      "main": [
+        [
+          {
+            "node": "Extract Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "active": false,
+  "versionId": "119c3da3-7a07-47d8-9af4-5396e3ebdf58",
+  "id": "8c91f08d-44fb-481a-9519-02cacd49c541",
+  "tags": [
+    "ai",
+    "template",
+    "social-media-caption-agent"
+  ]
+}

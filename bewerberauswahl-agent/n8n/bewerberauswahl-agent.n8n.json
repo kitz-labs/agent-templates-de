@@ -1,0 +1,199 @@
+{
+  "name": "Candidate Screening Agent",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "93c497e2-582e-4cd9-9c86-498c1ce4f833",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "agent_slug",
+              "value": "candidate-screening-agent"
+            },
+            {
+              "name": "agent_title",
+              "value": "Candidate Screening Agent"
+            },
+            {
+              "name": "agent_description",
+              "value": "Bewertet Bewerberprofile gegen Stellenanforderungen und erstellt Interview-Empfehlungen."
+            },
+            {
+              "name": "system_prompt",
+              "value": "Du bist ein hochspezialisierter Business-Agent. Arbeite präzise, strukturiert, umsetzungsorientiert und ohne Halluzinationen. Nutze ausschließlich die bereitgestellten Eingaben. Wenn Daten fehlen oder unsicher sind, markiere sie explizit als offen. Antworte standardmäßig auf Deutsch, außer die Eingabe verlangt etwas anderes. Liefere Ergebnisse so, dass ein Team sie direkt weiterverwenden kann.\n\nRolle: Candidate Screening Agent. Aufgabe: Bewertet Bewerberprofile gegen Stellenanforderungen und erstellt Interview-Empfehlungen. Arbeite immer in diesem Output-Rahmen: Fit score, Strengths, Gaps, Interview questions, Recommendation."
+            },
+            {
+              "name": "task",
+              "value": "Bewerte den Kandidaten gegen die Rolle und formuliere Interview-Empfehlungen."
+            },
+            {
+              "name": "goal",
+              "value": "Schneller erkennen, ob ein Kandidat zum Profil passt."
+            },
+            {
+              "name": "context",
+              "value": "Screening für technische Rollen in einer AI- und Automationsagentur."
+            },
+            {
+              "name": "input_data",
+              "value": "{\n  \"candidate_name\": \"David Klein\",\n  \"role\": \"Automation Engineer\",\n  \"cv_highlights\": [\n    \"3 Jahre n8n\",\n    \"Arbeit mit REST APIs\",\n    \"Basic Python\",\n    \"Kundenkommunikation\"\n  ],\n  \"concerns\": [\n    \"keine Flowise Erfahrung\"\n  ],\n  \"job_requirements\": [\n    \"n8n\",\n    \"API Verständnis\",\n    \"selbstständiges Arbeiten\",\n    \"saubere Doku\"\n  ]\n}"
+            },
+            {
+              "name": "output_format",
+              "value": "Markdown mit klaren Überschriften und Bulletpoints"
+            },
+            {
+              "name": "output_schema",
+              "value": "\n- Fit score\n- Strengths\n- Gaps\n- Interview questions\n- Recommendation"
+            },
+            {
+              "name": "extra_rules",
+              "value": "Fair bewerten. Keine Diskriminierung."
+            },
+            {
+              "name": "sample_customer_value",
+              "value": "Dieser Agent screent Kandidaten strukturiert und fair."
+            }
+          ]
+        }
+      },
+      "id": "bb88940e-bbea-4d9d-9ce2-f53067dfb3f0",
+      "name": "Set Agent Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const user_message = `Aufgabe: ${$json.task}\n\nZiel: ${$json.goal}\n\nKontext: ${$json.context}\n\nEingabedaten (JSON oder Text):\n${$json.input_data}\n\nErwartete Ausgabebausteine:\n${$json.output_schema}\n\nZusatzregeln:\n${$json.extra_rules}`;\n\nreturn [{\n  json: {\n    ...$json,\n    user_message,\n    import_note: 'Nach dem Import nur OPENAI_API_KEY bzw. HTTP Credential und optional OPENAI_MODEL anpassen.'\n  }\n}];"
+      },
+      "id": "93399591-415c-45a0-bdb0-3a9b5df8ff21",
+      "name": "Build Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.OPENAI_API_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $env.OPENAI_MODEL || 'gpt-4.1', instructions: $json.system_prompt, input: $json.user_message }) }}",
+        "options": {}
+      },
+      "id": "61ac272c-e0bf-4fde-91e7-dd434531669b",
+      "name": "Call OpenAI Responses API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json;\n                let text = '';\n                if (Array.isArray(body.output)) {\n                  for (const item of body.output) {\n                    if (Array.isArray(item.content)) {\n                      for (const c of item.content) {\n                        if (c.type === 'output_text' && c.text) text += c.text + '\n';\n                      }\n                    }\n                  }\n                }\n                return [{\n                  json: {\n                    agent: $('Set Agent Input').first().json.agent_title,\n                    result: text.trim(),\n                    raw_response: body\n                  }\n                }];"
+      },
+      "id": "72a7952c-e91a-4fca-be8f-16ebce132b71",
+      "name": "Extract Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        320
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Agent Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Agent Input": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt": {
+      "main": [
+        [
+          {
+            "node": "Call OpenAI Responses API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call OpenAI Responses API": {
+      "main": [
+        [
+          {
+            "node": "Extract Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "active": false,
+  "versionId": "a96c8694-1a34-4d81-b7c1-358260a3074c",
+  "id": "50e2e76d-9b6a-40a9-a7e5-89566463c4e5",
+  "tags": [
+    "ai",
+    "template",
+    "candidate-screening-agent"
+  ]
+}

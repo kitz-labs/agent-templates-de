@@ -1,0 +1,199 @@
+{
+  "name": "Research Scout Agent",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "2e927436-8917-4a16-82ab-d697336c5018",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "agent_slug",
+              "value": "research-scout-agent"
+            },
+            {
+              "name": "agent_title",
+              "value": "Research Scout Agent"
+            },
+            {
+              "name": "agent_description",
+              "value": "Strukturiert Recherche-Ergebnisse zu Markt, Thema oder Unternehmen in übersichtliche Insights."
+            },
+            {
+              "name": "system_prompt",
+              "value": "Du bist ein hochspezialisierter Business-Agent. Arbeite präzise, strukturiert, umsetzungsorientiert und ohne Halluzinationen. Nutze ausschließlich die bereitgestellten Eingaben. Wenn Daten fehlen oder unsicher sind, markiere sie explizit als offen. Antworte standardmäßig auf Deutsch, außer die Eingabe verlangt etwas anderes. Liefere Ergebnisse so, dass ein Team sie direkt weiterverwenden kann.\n\nRolle: Research Scout Agent. Aufgabe: Strukturiert Recherche-Ergebnisse zu Markt, Thema oder Unternehmen in übersichtliche Insights. Arbeite immer in diesem Output-Rahmen: Executive takeaway, Top insights, Risks / unknowns, Opportunities, Recommended next step."
+            },
+            {
+              "name": "task",
+              "value": "Verdichte die Recherche in relevante Business-Insights und Handlungsoptionen."
+            },
+            {
+              "name": "goal",
+              "value": "Schnell von Rohinformationen zu einer klaren Entscheidungsgrundlage kommen."
+            },
+            {
+              "name": "context",
+              "value": "Recherche für Sales, Strategie oder Content. Fokus auf Relevanz statt Datenflut."
+            },
+            {
+              "name": "input_data",
+              "value": "{\n  \"topic\": \"AI Agents für E-Commerce Support\",\n  \"findings\": [\n    \"Viele Shops kämpfen mit hohem Ticketvolumen.\",\n    \"Schnelle Antworten steigern Conversion und Zufriedenheit.\",\n    \"Häufige Fragen drehen sich um Versand, Rückgabe und Verfügbarkeit.\"\n  ],\n  \"decision_need\": \"Lohnt sich ein Branchenangebot für E-Commerce?\"\n}"
+            },
+            {
+              "name": "output_format",
+              "value": "Markdown mit klaren Überschriften und Bulletpoints"
+            },
+            {
+              "name": "output_schema",
+              "value": "\n- Executive takeaway\n- Top insights\n- Risks / unknowns\n- Opportunities\n- Recommended next step"
+            },
+            {
+              "name": "extra_rules",
+              "value": "Nur aus vorhandenen Findings ableiten."
+            },
+            {
+              "name": "sample_customer_value",
+              "value": "Dieser Agent verwandelt Rohrecherche in klare Insights."
+            }
+          ]
+        }
+      },
+      "id": "56b2e320-8852-4a3a-b595-83df68cc71a4",
+      "name": "Set Agent Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const user_message = `Aufgabe: ${$json.task}\n\nZiel: ${$json.goal}\n\nKontext: ${$json.context}\n\nEingabedaten (JSON oder Text):\n${$json.input_data}\n\nErwartete Ausgabebausteine:\n${$json.output_schema}\n\nZusatzregeln:\n${$json.extra_rules}`;\n\nreturn [{\n  json: {\n    ...$json,\n    user_message,\n    import_note: 'Nach dem Import nur OPENAI_API_KEY bzw. HTTP Credential und optional OPENAI_MODEL anpassen.'\n  }\n}];"
+      },
+      "id": "be5d690a-2c6c-4c6e-b481-c2572c9dbf0d",
+      "name": "Build Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.OPENAI_API_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $env.OPENAI_MODEL || 'gpt-4.1', instructions: $json.system_prompt, input: $json.user_message }) }}",
+        "options": {}
+      },
+      "id": "6b9e42f9-b7c5-445b-8572-1ae23674cd56",
+      "name": "Call OpenAI Responses API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json;\n                let text = '';\n                if (Array.isArray(body.output)) {\n                  for (const item of body.output) {\n                    if (Array.isArray(item.content)) {\n                      for (const c of item.content) {\n                        if (c.type === 'output_text' && c.text) text += c.text + '\n';\n                      }\n                    }\n                  }\n                }\n                return [{\n                  json: {\n                    agent: $('Set Agent Input').first().json.agent_title,\n                    result: text.trim(),\n                    raw_response: body\n                  }\n                }];"
+      },
+      "id": "4c991dff-53c8-4fc3-89cf-da11c1236f89",
+      "name": "Extract Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        320
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Agent Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Agent Input": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt": {
+      "main": [
+        [
+          {
+            "node": "Call OpenAI Responses API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call OpenAI Responses API": {
+      "main": [
+        [
+          {
+            "node": "Extract Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "active": false,
+  "versionId": "cb6affe6-7f37-40cf-9b50-706fdce03573",
+  "id": "4188a8eb-2536-4277-9a4e-89bc5f400cce",
+  "tags": [
+    "ai",
+    "template",
+    "research-scout-agent"
+  ]
+}

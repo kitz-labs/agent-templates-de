@@ -1,0 +1,41 @@
+folder_name,agent_title,description
+seo-audit-agent,SEO Audit Agent,"Audits a webpage or site section for technical SEO, on-page SEO, content gaps, and actionable fixes."
+blog-refresh-agent,Blog Refresh Agent,"Updates old blog posts using new keywords, structure, and internal linking suggestions."
+linkedin-comment-agent,LinkedIn Comment Agent,"Writes strategic, non-spammy LinkedIn comments to build authority and engagement."
+ugc-script-agent,UGC Script Agent,Creates short-form user-generated-content style ad scripts for products or services.
+video-hook-agent,Video Hook Agent,Generates high-performing video hooks and opening lines for ads and reels.
+brand-voice-agent,Brand Voice Agent,Transforms raw copy into a consistent brand voice across channels.
+case-study-agent,Case Study Agent,Turns project notes into polished customer case studies with measurable outcomes.
+offer-stack-agent,Offer Stack Agent,"Builds and optimizes irresistible offers, bonuses, and guarantee structures."
+checkout-recovery-agent,Checkout Recovery Agent,Creates recovery messages and sequences for abandoned checkout users.
+cart-email-agent,Cart Email Agent,Generates abandoned cart email sequences with segment-aware messaging.
+retention-campaign-agent,Retention Campaign Agent,Plans retention campaigns for existing customers to increase repeat purchase.
+winback-agent,Winback Agent,Writes win-back campaigns for inactive customers with tailored incentives.
+affiliate-recruitment-agent,Affiliate Recruitment Agent,Creates outreach and onboarding assets for affiliate partner recruitment.
+partner-outreach-agent,Partner Outreach Agent,Drafts strategic partnership outreach tailored to brand fit and mutual gain.
+press-release-agent,Press Release Agent,"Generates press releases, key angles, and quote suggestions."
+podcast-outreach-agent,Podcast Outreach Agent,Builds guest pitch emails and show-specific talking point suggestions.
+media-angle-agent,Media Angle Agent,Finds strong news hooks and media angles from raw company updates.
+sales-proposal-followup-agent,Sales Proposal Follow-up Agent,Writes intelligent follow-ups after proposals have been sent.
+discovery-question-agent,Discovery Question Agent,Builds tailored discovery questions for qualification calls.
+crm-enrichment-agent,CRM Enrichment Agent,Normalizes and enriches CRM records from raw lead notes.
+client-health-score-agent,Client Health Score Agent,Summarizes account health signals and recommends next actions.
+renewal-risk-agent,Renewal Risk Agent,Identifies churn or renewal risk factors from customer signals.
+success-plan-agent,Success Plan Agent,"Builds customer success plans with milestones, owners, and outcomes."
+onboarding-email-agent,Onboarding Email Agent,Creates onboarding email sequences for new users or clients.
+support-macro-agent,Support Macro Agent,Generates support macros with clear resolution steps and empathy.
+ticket-summary-agent,Ticket Summary Agent,Summarizes long support threads into concise internal handoff notes.
+incident-update-agent,Incident Update Agent,Drafts clear customer-facing incident updates and status messages.
+knowledge-article-agent,Knowledge Article Agent,Converts raw support answers into structured help center articles.
+feature-announcement-agent,Feature Announcement Agent,Creates launch copy for product feature announcements.
+release-notes-agent,Release Notes Agent,Converts changelogs into polished release notes for users.
+api-doc-agent,API Documentation Agent,Turns endpoint notes into consistent developer-facing API docs.
+qa-testcase-agent,QA Test Case Agent,Generates QA scenarios and test cases from a feature description.
+sprint-planning-agent,Sprint Planning Agent,"Breaks initiatives into implementation tasks, risks, and priorities."
+retrospective-agent,Retrospective Agent,"Summarizes sprint wins, blockers, themes, and next-step actions."
+training-outline-agent,Training Outline Agent,Creates structured internal or customer training outlines.
+course-lesson-agent,Course Lesson Agent,"Generates lesson plans, exercises, and learning objectives."
+event-promo-agent,Event Promo Agent,"Creates event promotion assets for email, social, and landing pages."
+speaker-bio-agent,Speaker Bio Agent,"Writes speaker bios in short, medium, and long format."
+community-manager-agent,Community Manager Agent,"Generates community replies, prompts, and engagement ideas."
+moderation-policy-agent,Moderation Policy Agent,Turns moderation goals into practical policy language and examples.

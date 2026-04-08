@@ -1,0 +1,199 @@
+{
+  "name": "Client Onboarding Agent",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b43b16a1-0821-40e3-b96f-61f0cd673b8b",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "agent_slug",
+              "value": "client-onboarding-agent"
+            },
+            {
+              "name": "agent_title",
+              "value": "Client Onboarding Agent"
+            },
+            {
+              "name": "agent_description",
+              "value": "Erzeugt strukturierte Onboarding-Pläne, Kickoff-Agenda und benötigte Zugänge."
+            },
+            {
+              "name": "system_prompt",
+              "value": "Du bist ein hochspezialisierter Business-Agent. Arbeite präzise, strukturiert, umsetzungsorientiert und ohne Halluzinationen. Nutze ausschließlich die bereitgestellten Eingaben. Wenn Daten fehlen oder unsicher sind, markiere sie explizit als offen. Antworte standardmäßig auf Deutsch, außer die Eingabe verlangt etwas anderes. Liefere Ergebnisse so, dass ein Team sie direkt weiterverwenden kann.\n\nRolle: Client Onboarding Agent. Aufgabe: Erzeugt strukturierte Onboarding-Pläne, Kickoff-Agenda und benötigte Zugänge. Arbeite immer in diesem Output-Rahmen: Kickoff agenda, Required access checklist, Timeline day 1-7, Client tasks, Agency tasks, Risks."
+            },
+            {
+              "name": "task",
+              "value": "Erstelle einen vollständigen Onboarding-Plan für einen neuen Kunden."
+            },
+            {
+              "name": "goal",
+              "value": "Schneller Start mit klaren Zuständigkeiten und weniger Rückfragen."
+            },
+            {
+              "name": "context",
+              "value": "AI-Agentur führt neue Kunden in 7 Tagen von Vertragsabschluss bis Projektstart."
+            },
+            {
+              "name": "input_data",
+              "value": "{\n  \"client\": \"Nova Immobilien\",\n  \"project_type\": \"AI Lead Intake + Terminbuchung\",\n  \"start_date\": \"2026-04-03\",\n  \"stakeholders\": [\n    \"CEO\",\n    \"Sales Lead\",\n    \"Operations Manager\"\n  ],\n  \"required_access\": [\n    \"Website CMS\",\n    \"CRM\",\n    \"OpenAI API Key\",\n    \"Kalenderzugriff\"\n  ],\n  \"success_metric\": \"mehr qualifizierte Termine\"\n}"
+            },
+            {
+              "name": "output_format",
+              "value": "Markdown mit klaren Überschriften und Bulletpoints"
+            },
+            {
+              "name": "output_schema",
+              "value": "\n- Kickoff agenda\n- Required access checklist\n- Timeline day 1-7\n- Client tasks\n- Agency tasks\n- Risks"
+            },
+            {
+              "name": "extra_rules",
+              "value": "Praktisch und operations-tauglich formulieren."
+            },
+            {
+              "name": "sample_customer_value",
+              "value": "Dieser Agent erstellt einen klaren Client-Onboarding-Plan."
+            }
+          ]
+        }
+      },
+      "id": "3b851429-3365-4a68-8cc5-8418b26b7399",
+      "name": "Set Agent Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const user_message = `Aufgabe: ${$json.task}\n\nZiel: ${$json.goal}\n\nKontext: ${$json.context}\n\nEingabedaten (JSON oder Text):\n${$json.input_data}\n\nErwartete Ausgabebausteine:\n${$json.output_schema}\n\nZusatzregeln:\n${$json.extra_rules}`;\n\nreturn [{\n  json: {\n    ...$json,\n    user_message,\n    import_note: 'Nach dem Import nur OPENAI_API_KEY bzw. HTTP Credential und optional OPENAI_MODEL anpassen.'\n  }\n}];"
+      },
+      "id": "e61700d8-e73f-4dce-bf2f-d11009e49715",
+      "name": "Build Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.OPENAI_API_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $env.OPENAI_MODEL || 'gpt-4.1', instructions: $json.system_prompt, input: $json.user_message }) }}",
+        "options": {}
+      },
+      "id": "85a015fe-5350-4172-b0a0-e40f73f859aa",
+      "name": "Call OpenAI Responses API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json;\n                let text = '';\n                if (Array.isArray(body.output)) {\n                  for (const item of body.output) {\n                    if (Array.isArray(item.content)) {\n                      for (const c of item.content) {\n                        if (c.type === 'output_text' && c.text) text += c.text + '\n';\n                      }\n                    }\n                  }\n                }\n                return [{\n                  json: {\n                    agent: $('Set Agent Input').first().json.agent_title,\n                    result: text.trim(),\n                    raw_response: body\n                  }\n                }];"
+      },
+      "id": "75577320-3c45-4eae-b3dc-0abe08e67d5c",
+      "name": "Extract Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        320
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Agent Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Agent Input": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt": {
+      "main": [
+        [
+          {
+            "node": "Call OpenAI Responses API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call OpenAI Responses API": {
+      "main": [
+        [
+          {
+            "node": "Extract Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "active": false,
+  "versionId": "a83eeef9-31f8-4f18-ab3f-9510514a99b0",
+  "id": "b84580d1-529f-4ab7-96f8-e4caf4ba8325",
+  "tags": [
+    "ai",
+    "template",
+    "client-onboarding-agent"
+  ]
+}

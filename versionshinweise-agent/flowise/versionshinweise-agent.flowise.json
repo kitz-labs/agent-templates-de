@@ -1,0 +1,71 @@
+{
+  "name": "Release Notes Agent",
+  "type": "CHATFLOW",
+  "description": "Converts changelogs into polished release notes for users.",
+  "flowData": {
+    "nodes": [
+      {
+        "id": "system-30",
+        "type": "customNode",
+        "data": {
+          "label": "System Prompt",
+          "category": "prompts",
+          "inputs": {
+            "systemMessage": "You are the Release Notes Agent. Converts changelogs into polished release notes for users. Always return practical, structured, high-quality output."
+          }
+        }
+      },
+      {
+        "id": "llm-30",
+        "type": "customNode",
+        "data": {
+          "label": "ChatOpenAI",
+          "category": "llm",
+          "inputs": {
+            "modelName": "gpt-4.1-mini",
+            "temperature": 0.3,
+            "apiKey": "{{OPENAI_API_KEY}}"
+          }
+        }
+      },
+      {
+        "id": "prompt-30",
+        "type": "customNode",
+        "data": {
+          "label": "User Input Template",
+          "category": "chains",
+          "inputs": {
+            "template": "Task: Converts changelogs into polished release notes for users.\n\nBusiness context: A small to midsize business wants fast, professional results.\n\nInput variables:\n- company\n- audience\n- offer\n- goal\n- extra_notes\n\nReturn markdown with: Summary, Deliverable, Recommendations."
+          }
+        }
+      },
+      {
+        "id": "output-30",
+        "type": "customNode",
+        "data": {
+          "label": "Output Parser",
+          "category": "output",
+          "inputs": {
+            "format": "markdown"
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "system-30",
+        "target": "llm-30"
+      },
+      {
+        "source": "prompt-30",
+        "target": "llm-30"
+      },
+      {
+        "source": "llm-30",
+        "target": "output-30"
+      }
+    ]
+  },
+  "deployed": false,
+  "isPublic": false
+}

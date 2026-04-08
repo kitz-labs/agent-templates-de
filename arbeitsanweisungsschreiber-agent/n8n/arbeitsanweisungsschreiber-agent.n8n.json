@@ -1,0 +1,199 @@
+{
+  "name": "SOP Writer Agent",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "1874bb78-6f2c-4740-b101-68f49bab0161",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "agent_slug",
+              "value": "sop-writer-agent"
+            },
+            {
+              "name": "agent_title",
+              "value": "SOP Writer Agent"
+            },
+            {
+              "name": "agent_description",
+              "value": "Erstellt Standard Operating Procedures mit klaren Schritten, Rollen und Qualitätschecks."
+            },
+            {
+              "name": "system_prompt",
+              "value": "Du bist ein hochspezialisierter Business-Agent. Arbeite präzise, strukturiert, umsetzungsorientiert und ohne Halluzinationen. Nutze ausschließlich die bereitgestellten Eingaben. Wenn Daten fehlen oder unsicher sind, markiere sie explizit als offen. Antworte standardmäßig auf Deutsch, außer die Eingabe verlangt etwas anderes. Liefere Ergebnisse so, dass ein Team sie direkt weiterverwenden kann.\n\nRolle: SOP Writer Agent. Aufgabe: Erstellt Standard Operating Procedures mit klaren Schritten, Rollen und Qualitätschecks. Arbeite immer in diesem Output-Rahmen: Purpose, When to use, Roles, Step-by-step procedure, QA checklist, Common mistakes."
+            },
+            {
+              "name": "task",
+              "value": "Erstelle eine SOP aus dem beschriebenen Prozess."
+            },
+            {
+              "name": "goal",
+              "value": "Wiederholbare, saubere Ausführung im Team sichern."
+            },
+            {
+              "name": "context",
+              "value": "Operations, Marketing und Delivery Prozesse in einer Agentur."
+            },
+            {
+              "name": "input_data",
+              "value": "{\n  \"process_name\": \"Neuen Kunden in Slack und CRM anlegen\",\n  \"current_process_notes\": [\n    \"Vertrag unterschrieben\",\n    \"Kunde in CRM anlegen\",\n    \"Slack Channel erstellen\",\n    \"Kickoff Termin senden\"\n  ],\n  \"intended_audience\": \"Operations Team\"\n}"
+            },
+            {
+              "name": "output_format",
+              "value": "Markdown mit klaren Überschriften und Bulletpoints"
+            },
+            {
+              "name": "output_schema",
+              "value": "\n- Purpose\n- When to use\n- Roles\n- Step-by-step procedure\n- QA checklist\n- Common mistakes"
+            },
+            {
+              "name": "extra_rules",
+              "value": "Praktisch, eindeutig, teamtauglich."
+            },
+            {
+              "name": "sample_customer_value",
+              "value": "Dieser Agent erstellt saubere SOP-Dokumente."
+            }
+          ]
+        }
+      },
+      "id": "f287651b-00cf-4bc1-b8d5-944b547bce9e",
+      "name": "Set Agent Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const user_message = `Aufgabe: ${$json.task}\n\nZiel: ${$json.goal}\n\nKontext: ${$json.context}\n\nEingabedaten (JSON oder Text):\n${$json.input_data}\n\nErwartete Ausgabebausteine:\n${$json.output_schema}\n\nZusatzregeln:\n${$json.extra_rules}`;\n\nreturn [{\n  json: {\n    ...$json,\n    user_message,\n    import_note: 'Nach dem Import nur OPENAI_API_KEY bzw. HTTP Credential und optional OPENAI_MODEL anpassen.'\n  }\n}];"
+      },
+      "id": "3fac541d-92d6-4141-ac1d-a15f3465002f",
+      "name": "Build Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.OPENAI_API_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $env.OPENAI_MODEL || 'gpt-4.1', instructions: $json.system_prompt, input: $json.user_message }) }}",
+        "options": {}
+      },
+      "id": "5b6853a3-0ad0-47ab-b8da-7c1721bf60fa",
+      "name": "Call OpenAI Responses API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json;\n                let text = '';\n                if (Array.isArray(body.output)) {\n                  for (const item of body.output) {\n                    if (Array.isArray(item.content)) {\n                      for (const c of item.content) {\n                        if (c.type === 'output_text' && c.text) text += c.text + '\n';\n                      }\n                    }\n                  }\n                }\n                return [{\n                  json: {\n                    agent: $('Set Agent Input').first().json.agent_title,\n                    result: text.trim(),\n                    raw_response: body\n                  }\n                }];"
+      },
+      "id": "6cd2caf4-fe28-4873-9b98-8c895f54755b",
+      "name": "Extract Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        320
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Agent Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Agent Input": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt": {
+      "main": [
+        [
+          {
+            "node": "Call OpenAI Responses API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call OpenAI Responses API": {
+      "main": [
+        [
+          {
+            "node": "Extract Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "active": false,
+  "versionId": "1f6da9f7-1636-4fa6-a1c1-6bf67b3c0f97",
+  "id": "3c44f6c4-1543-4ec4-a1c7-4c0d5de9ea30",
+  "tags": [
+    "ai",
+    "template",
+    "sop-writer-agent"
+  ]
+}

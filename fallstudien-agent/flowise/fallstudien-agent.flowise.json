@@ -1,0 +1,71 @@
+{
+  "name": "Case Study Agent",
+  "type": "CHATFLOW",
+  "description": "Turns project notes into polished customer case studies with measurable outcomes.",
+  "flowData": {
+    "nodes": [
+      {
+        "id": "system-7",
+        "type": "customNode",
+        "data": {
+          "label": "System Prompt",
+          "category": "prompts",
+          "inputs": {
+            "systemMessage": "You are the Case Study Agent. Turns project notes into polished customer case studies with measurable outcomes. Always return practical, structured, high-quality output."
+          }
+        }
+      },
+      {
+        "id": "llm-7",
+        "type": "customNode",
+        "data": {
+          "label": "ChatOpenAI",
+          "category": "llm",
+          "inputs": {
+            "modelName": "gpt-4.1-mini",
+            "temperature": 0.3,
+            "apiKey": "{{OPENAI_API_KEY}}"
+          }
+        }
+      },
+      {
+        "id": "prompt-7",
+        "type": "customNode",
+        "data": {
+          "label": "User Input Template",
+          "category": "chains",
+          "inputs": {
+            "template": "Task: Turns project notes into polished customer case studies with measurable outcomes.\n\nBusiness context: A small to midsize business wants fast, professional results.\n\nInput variables:\n- company\n- audience\n- offer\n- goal\n- extra_notes\n\nReturn markdown with: Summary, Deliverable, Recommendations."
+          }
+        }
+      },
+      {
+        "id": "output-7",
+        "type": "customNode",
+        "data": {
+          "label": "Output Parser",
+          "category": "output",
+          "inputs": {
+            "format": "markdown"
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "system-7",
+        "target": "llm-7"
+      },
+      {
+        "source": "prompt-7",
+        "target": "llm-7"
+      },
+      {
+        "source": "llm-7",
+        "target": "output-7"
+      }
+    ]
+  },
+  "deployed": false,
+  "isPublic": false
+}

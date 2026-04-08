@@ -1,0 +1,199 @@
+{
+  "name": "Email Copywriting Agent",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "3753d0cc-ca79-4666-9317-5ea5503f1c3d",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "agent_slug",
+              "value": "email-copywriting-agent"
+            },
+            {
+              "name": "agent_title",
+              "value": "Email Copywriting Agent"
+            },
+            {
+              "name": "agent_description",
+              "value": "Erstellt verkaufsstarke E-Mails für Launches, Follow-ups oder Nurture-Kampagnen."
+            },
+            {
+              "name": "system_prompt",
+              "value": "Du bist ein hochspezialisierter Business-Agent. Arbeite präzise, strukturiert, umsetzungsorientiert und ohne Halluzinationen. Nutze ausschließlich die bereitgestellten Eingaben. Wenn Daten fehlen oder unsicher sind, markiere sie explizit als offen. Antworte standardmäßig auf Deutsch, außer die Eingabe verlangt etwas anderes. Liefere Ergebnisse so, dass ein Team sie direkt weiterverwenden kann.\n\nRolle: Email Copywriting Agent. Aufgabe: Erstellt verkaufsstarke E-Mails für Launches, Follow-ups oder Nurture-Kampagnen. Arbeite immer in diesem Output-Rahmen: 3 Subject lines, Preview text, Email body, CTA, PS line."
+            },
+            {
+              "name": "task",
+              "value": "Schreibe eine verkaufsstarke E-Mail inklusive Betreffzeilen und CTA."
+            },
+            {
+              "name": "goal",
+              "value": "Mehr Replies, Klicks oder Buchungen erzielen."
+            },
+            {
+              "name": "context",
+              "value": "Angebot: AI Agent Setup für Vertrieb und Support. Zielgruppe: Geschäftsführer kleiner und mittlerer Unternehmen."
+            },
+            {
+              "name": "input_data",
+              "value": "{\n  \"campaign_type\": \"follow-up nach Demo\",\n  \"offer\": \"AI Agent Implementierung\",\n  \"audience_pain\": \"zu viel manuelle Kommunikation und unqualifizierte Leads\",\n  \"desired_action\": \"Termin bestätigen\",\n  \"tone\": \"professionell direkt\",\n  \"language\": \"de\"\n}"
+            },
+            {
+              "name": "output_format",
+              "value": "Markdown mit klaren Überschriften und Bulletpoints"
+            },
+            {
+              "name": "output_schema",
+              "value": "\n- 3 Subject lines\n- Preview text\n- Email body\n- CTA\n- PS line"
+            },
+            {
+              "name": "extra_rules",
+              "value": "Keine Spam-Sprache. Nutzen klar machen."
+            },
+            {
+              "name": "sample_customer_value",
+              "value": "Dieser Agent schreibt performante Sales- und Follow-up-E-Mails."
+            }
+          ]
+        }
+      },
+      "id": "6477a60d-749d-4b7a-9181-4153378c345f",
+      "name": "Set Agent Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const user_message = `Aufgabe: ${$json.task}\n\nZiel: ${$json.goal}\n\nKontext: ${$json.context}\n\nEingabedaten (JSON oder Text):\n${$json.input_data}\n\nErwartete Ausgabebausteine:\n${$json.output_schema}\n\nZusatzregeln:\n${$json.extra_rules}`;\n\nreturn [{\n  json: {\n    ...$json,\n    user_message,\n    import_note: 'Nach dem Import nur OPENAI_API_KEY bzw. HTTP Credential und optional OPENAI_MODEL anpassen.'\n  }\n}];"
+      },
+      "id": "a9a61908-2a52-46b3-857c-b1a8c3c59fdb",
+      "name": "Build Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.OPENAI_API_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $env.OPENAI_MODEL || 'gpt-4.1', instructions: $json.system_prompt, input: $json.user_message }) }}",
+        "options": {}
+      },
+      "id": "12b5905f-cb5c-4d0c-811a-35be25a5c819",
+      "name": "Call OpenAI Responses API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json;\n                let text = '';\n                if (Array.isArray(body.output)) {\n                  for (const item of body.output) {\n                    if (Array.isArray(item.content)) {\n                      for (const c of item.content) {\n                        if (c.type === 'output_text' && c.text) text += c.text + '\n';\n                      }\n                    }\n                  }\n                }\n                return [{\n                  json: {\n                    agent: $('Set Agent Input').first().json.agent_title,\n                    result: text.trim(),\n                    raw_response: body\n                  }\n                }];"
+      },
+      "id": "819618db-34ca-490e-ada7-b81da9fbb5ea",
+      "name": "Extract Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        320
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Agent Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Agent Input": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt": {
+      "main": [
+        [
+          {
+            "node": "Call OpenAI Responses API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call OpenAI Responses API": {
+      "main": [
+        [
+          {
+            "node": "Extract Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "active": false,
+  "versionId": "df9455f1-9192-4276-8476-59b4f95f694e",
+  "id": "bfad39ed-6437-47ae-a5e1-ecf3541eddba",
+  "tags": [
+    "ai",
+    "template",
+    "email-copywriting-agent"
+  ]
+}

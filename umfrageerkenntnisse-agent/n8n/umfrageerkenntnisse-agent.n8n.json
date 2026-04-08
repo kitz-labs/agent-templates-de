@@ -1,0 +1,199 @@
+{
+  "name": "Survey Insights Agent",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "c7b28812-b337-4e84-9dda-f49cb21773c1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "agent_slug",
+              "value": "survey-insights-agent"
+            },
+            {
+              "name": "agent_title",
+              "value": "Survey Insights Agent"
+            },
+            {
+              "name": "agent_description",
+              "value": "Fasst Umfrageergebnisse in Muster, Spannungen und nächste Schritte zusammen."
+            },
+            {
+              "name": "system_prompt",
+              "value": "Du bist ein hochspezialisierter Business-Agent. Arbeite präzise, strukturiert, umsetzungsorientiert und ohne Halluzinationen. Nutze ausschließlich die bereitgestellten Eingaben. Wenn Daten fehlen oder unsicher sind, markiere sie explizit als offen. Antworte standardmäßig auf Deutsch, außer die Eingabe verlangt etwas anderes. Liefere Ergebnisse so, dass ein Team sie direkt weiterverwenden kann.\n\nRolle: Survey Insights Agent. Aufgabe: Fasst Umfrageergebnisse in Muster, Spannungen und nächste Schritte zusammen. Arbeite immer in diesem Output-Rahmen: Top themes, Positive signals, Pain points, Recommended actions, Quote highlights."
+            },
+            {
+              "name": "task",
+              "value": "Analysiere die Umfrage und leite die wichtigsten Insights ab."
+            },
+            {
+              "name": "goal",
+              "value": "Schnelle Entscheidungshilfe aus Feedback gewinnen."
+            },
+            {
+              "name": "context",
+              "value": "Kunden- oder Team-Feedback mit Fokus auf Trends und Maßnahmen."
+            },
+            {
+              "name": "input_data",
+              "value": "{\n  \"survey_topic\": \"Onboarding Zufriedenheit\",\n  \"responses\": [\n    \"Setup war schnell, aber Dokumentation fehlte.\",\n    \"Kickoff war super strukturiert.\",\n    \"Mehr Klarheit zu Deadlines wäre hilfreich.\",\n    \"Technische Einrichtung war einfacher als erwartet.\"\n  ],\n  \"sample_size\": 42\n}"
+            },
+            {
+              "name": "output_format",
+              "value": "Markdown mit klaren Überschriften und Bulletpoints"
+            },
+            {
+              "name": "output_schema",
+              "value": "\n- Top themes\n- Positive signals\n- Pain points\n- Recommended actions\n- Quote highlights"
+            },
+            {
+              "name": "extra_rules",
+              "value": "Nicht überinterpretieren. Sample Size beachten."
+            },
+            {
+              "name": "sample_customer_value",
+              "value": "Dieser Agent extrahiert klare Survey-Insights und Maßnahmen."
+            }
+          ]
+        }
+      },
+      "id": "365a3d79-ea24-4fd2-99d4-128b2c26a306",
+      "name": "Set Agent Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const user_message = `Aufgabe: ${$json.task}\n\nZiel: ${$json.goal}\n\nKontext: ${$json.context}\n\nEingabedaten (JSON oder Text):\n${$json.input_data}\n\nErwartete Ausgabebausteine:\n${$json.output_schema}\n\nZusatzregeln:\n${$json.extra_rules}`;\n\nreturn [{\n  json: {\n    ...$json,\n    user_message,\n    import_note: 'Nach dem Import nur OPENAI_API_KEY bzw. HTTP Credential und optional OPENAI_MODEL anpassen.'\n  }\n}];"
+      },
+      "id": "ca803167-c307-4987-8369-4060e0a1fa29",
+      "name": "Build Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.OPENAI_API_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $env.OPENAI_MODEL || 'gpt-4.1', instructions: $json.system_prompt, input: $json.user_message }) }}",
+        "options": {}
+      },
+      "id": "ef0cb4e8-beb4-4837-a833-2f5cb8070aeb",
+      "name": "Call OpenAI Responses API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json;\n                let text = '';\n                if (Array.isArray(body.output)) {\n                  for (const item of body.output) {\n                    if (Array.isArray(item.content)) {\n                      for (const c of item.content) {\n                        if (c.type === 'output_text' && c.text) text += c.text + '\n';\n                      }\n                    }\n                  }\n                }\n                return [{\n                  json: {\n                    agent: $('Set Agent Input').first().json.agent_title,\n                    result: text.trim(),\n                    raw_response: body\n                  }\n                }];"
+      },
+      "id": "6aafc59e-f3b3-4d00-8169-ae8b535e87d0",
+      "name": "Extract Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        320
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Agent Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Agent Input": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt": {
+      "main": [
+        [
+          {
+            "node": "Call OpenAI Responses API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call OpenAI Responses API": {
+      "main": [
+        [
+          {
+            "node": "Extract Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "active": false,
+  "versionId": "8f327b94-2e93-4b4a-a540-ba056d27294b",
+  "id": "1f0e78d7-369d-40f1-b1a1-1ef690d993d6",
+  "tags": [
+    "ai",
+    "template",
+    "survey-insights-agent"
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "name": "Brand Voice Agent",
+  "type": "CHATFLOW",
+  "description": "Transforms raw copy into a consistent brand voice across channels.",
+  "flowData": {
+    "nodes": [
+      {
+        "id": "system-6",
+        "type": "customNode",
+        "data": {
+          "label": "System Prompt",
+          "category": "prompts",
+          "inputs": {
+            "systemMessage": "You are the Brand Voice Agent. Transforms raw copy into a consistent brand voice across channels. Always return practical, structured, high-quality output."
+          }
+        }
+      },
+      {
+        "id": "llm-6",
+        "type": "customNode",
+        "data": {
+          "label": "ChatOpenAI",
+          "category": "llm",
+          "inputs": {
+            "modelName": "gpt-4.1-mini",
+            "temperature": 0.3,
+            "apiKey": "{{OPENAI_API_KEY}}"
+          }
+        }
+      },
+      {
+        "id": "prompt-6",
+        "type": "customNode",
+        "data": {
+          "label": "User Input Template",
+          "category": "chains",
+          "inputs": {
+            "template": "Task: Transforms raw copy into a consistent brand voice across channels.\n\nBusiness context: A small to midsize business wants fast, professional results.\n\nInput variables:\n- company\n- audience\n- offer\n- goal\n- extra_notes\n\nReturn markdown with: Summary, Deliverable, Recommendations."
+          }
+        }
+      },
+      {
+        "id": "output-6",
+        "type": "customNode",
+        "data": {
+          "label": "Output Parser",
+          "category": "output",
+          "inputs": {
+            "format": "markdown"
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "system-6",
+        "target": "llm-6"
+      },
+      {
+        "source": "prompt-6",
+        "target": "llm-6"
+      },
+      {
+        "source": "llm-6",
+        "target": "output-6"
+      }
+    ]
+  },
+  "deployed": false,
+  "isPublic": false
+}

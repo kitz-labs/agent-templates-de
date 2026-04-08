@@ -1,0 +1,199 @@
+{
+  "name": "Objection Handler Agent",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "7fd85d67-f91c-4727-84ba-bfc501235d4d",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "agent_slug",
+              "value": "objection-handler-agent"
+            },
+            {
+              "name": "agent_title",
+              "value": "Objection Handler Agent"
+            },
+            {
+              "name": "agent_description",
+              "value": "Formuliert wirksame Antworten auf typische Vertriebs-Einwände."
+            },
+            {
+              "name": "system_prompt",
+              "value": "Du bist ein hochspezialisierter Business-Agent. Arbeite präzise, strukturiert, umsetzungsorientiert und ohne Halluzinationen. Nutze ausschließlich die bereitgestellten Eingaben. Wenn Daten fehlen oder unsicher sind, markiere sie explizit als offen. Antworte standardmäßig auf Deutsch, außer die Eingabe verlangt etwas anderes. Liefere Ergebnisse so, dass ein Team sie direkt weiterverwenden kann.\n\nRolle: Objection Handler Agent. Aufgabe: Formuliert wirksame Antworten auf typische Vertriebs-Einwände. Arbeite immer in diesem Output-Rahmen: Recommended response, Underlying concern, Follow-up question, Soft CTA."
+            },
+            {
+              "name": "task",
+              "value": "Beantworte den Einwand überzeugend und ohne Druck."
+            },
+            {
+              "name": "goal",
+              "value": "Einwände entschärfen und das Gespräch voranbringen."
+            },
+            {
+              "name": "context",
+              "value": "B2B Verkauf von AI- und Automationslösungen."
+            },
+            {
+              "name": "input_data",
+              "value": "{\n  \"objection\": \"Das klingt spannend, aber aktuell haben wir kein Budget dafür.\",\n  \"offer\": \"AI Support & Lead Automation System\",\n  \"sales_stage\": \"nach Demo\",\n  \"desired_outcome\": \"nächsten Schritt offen halten\"\n}"
+            },
+            {
+              "name": "output_format",
+              "value": "Markdown mit klaren Überschriften und Bulletpoints"
+            },
+            {
+              "name": "output_schema",
+              "value": "\n- Recommended response\n- Underlying concern\n- Follow-up question\n- Soft CTA"
+            },
+            {
+              "name": "extra_rules",
+              "value": "Nicht pushy. Echten Mehrwert argumentieren."
+            },
+            {
+              "name": "sample_customer_value",
+              "value": "Dieser Agent liefert starke Antworten auf Sales-Einwände."
+            }
+          ]
+        }
+      },
+      "id": "4915505f-023c-42ee-b7b9-40002735d84d",
+      "name": "Set Agent Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const user_message = `Aufgabe: ${$json.task}\n\nZiel: ${$json.goal}\n\nKontext: ${$json.context}\n\nEingabedaten (JSON oder Text):\n${$json.input_data}\n\nErwartete Ausgabebausteine:\n${$json.output_schema}\n\nZusatzregeln:\n${$json.extra_rules}`;\n\nreturn [{\n  json: {\n    ...$json,\n    user_message,\n    import_note: 'Nach dem Import nur OPENAI_API_KEY bzw. HTTP Credential und optional OPENAI_MODEL anpassen.'\n  }\n}];"
+      },
+      "id": "6002b9a1-476c-4e57-aef3-40271149017b",
+      "name": "Build Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.OPENAI_API_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $env.OPENAI_MODEL || 'gpt-4.1', instructions: $json.system_prompt, input: $json.user_message }) }}",
+        "options": {}
+      },
+      "id": "c526a1fc-6727-415a-b84f-7e36903f8657",
+      "name": "Call OpenAI Responses API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json;\n                let text = '';\n                if (Array.isArray(body.output)) {\n                  for (const item of body.output) {\n                    if (Array.isArray(item.content)) {\n                      for (const c of item.content) {\n                        if (c.type === 'output_text' && c.text) text += c.text + '\n';\n                      }\n                    }\n                  }\n                }\n                return [{\n                  json: {\n                    agent: $('Set Agent Input').first().json.agent_title,\n                    result: text.trim(),\n                    raw_response: body\n                  }\n                }];"
+      },
+      "id": "6c3eac73-08e2-4d39-95c8-44c609b4cf83",
+      "name": "Extract Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        320
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Agent Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Agent Input": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt": {
+      "main": [
+        [
+          {
+            "node": "Call OpenAI Responses API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call OpenAI Responses API": {
+      "main": [
+        [
+          {
+            "node": "Extract Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "active": false,
+  "versionId": "1e70a566-5e0b-4e53-a083-23557b0f6945",
+  "id": "3973af3b-0f69-4ce1-8673-496465170c4c",
+  "tags": [
+    "ai",
+    "template",
+    "objection-handler-agent"
+  ]
+}

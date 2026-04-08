@@ -1,0 +1,71 @@
+{
+  "name": "Checkout Recovery Agent",
+  "type": "CHATFLOW",
+  "description": "Creates recovery messages and sequences for abandoned checkout users.",
+  "flowData": {
+    "nodes": [
+      {
+        "id": "system-9",
+        "type": "customNode",
+        "data": {
+          "label": "System Prompt",
+          "category": "prompts",
+          "inputs": {
+            "systemMessage": "You are the Checkout Recovery Agent. Creates recovery messages and sequences for abandoned checkout users. Always return practical, structured, high-quality output."
+          }
+        }
+      },
+      {
+        "id": "llm-9",
+        "type": "customNode",
+        "data": {
+          "label": "ChatOpenAI",
+          "category": "llm",
+          "inputs": {
+            "modelName": "gpt-4.1-mini",
+            "temperature": 0.3,
+            "apiKey": "{{OPENAI_API_KEY}}"
+          }
+        }
+      },
+      {
+        "id": "prompt-9",
+        "type": "customNode",
+        "data": {
+          "label": "User Input Template",
+          "category": "chains",
+          "inputs": {
+            "template": "Task: Creates recovery messages and sequences for abandoned checkout users.\n\nBusiness context: A small to midsize business wants fast, professional results.\n\nInput variables:\n- company\n- audience\n- offer\n- goal\n- extra_notes\n\nReturn markdown with: Summary, Deliverable, Recommendations."
+          }
+        }
+      },
+      {
+        "id": "output-9",
+        "type": "customNode",
+        "data": {
+          "label": "Output Parser",
+          "category": "output",
+          "inputs": {
+            "format": "markdown"
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "system-9",
+        "target": "llm-9"
+      },
+      {
+        "source": "prompt-9",
+        "target": "llm-9"
+      },
+      {
+        "source": "llm-9",
+        "target": "output-9"
+      }
+    ]
+  },
+  "deployed": false,
+  "isPublic": false
+}

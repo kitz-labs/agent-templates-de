@@ -12,3 +12,7 @@ Jeder Agent-Ordner enthält:
 - 1 README
 
 Diese Ordner sind für ein eigenes Repository vorbereitet und können dort direkt verwendet werden.
+
+## Hinweise für den produktiven Einsatz
+
+Vor dem Anschluss eines Templates an echte Postfächer, CRM-Daten oder andere produktive Systeme sollten die erlaubten Datenquellen, Tool-Berechtigungen, Freigaben und Fehlerfälle definiert werden. Der [KITZLABS-Leitfaden zu sicheren KI-Agenten](https://kitzlabs.ai/secure-ai-agents.html) beschreibt diese Planung und die Abnahme vor produktiven Schreibrechten.

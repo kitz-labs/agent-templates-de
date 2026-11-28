@@ -32,3 +32,28 @@ This package is prefilled with:
 
 ## Best use case
 Turns project notes into polished customer case studies with measurable outcomes.
+
+## Evidence checklist for case-study drafts
+
+Before requesting a draft, provide only information approved for publication.
+A case-study agent must not invent a customer, results, measurements or quotes.
+
+Use this input template:
+
+| Field | What to provide |
+| --- | --- |
+| Context | Own project or named customer with publication permission |
+| Baseline | Metric, units, date, sample size and test conditions |
+| Intervention | Concrete changes that were actually implemented |
+| Result | Observed measurements; distinguish measured values from estimates |
+| Verification | Tests, source records and checks after release |
+| Limitations | Missing field data, small samples, uncertainty and excluded claims |
+
+For performance experiments, keep lab metrics separate from real-user field
+metrics, revenue and search-ranking changes. Review every claim against the
+evidence and remove confidential data before publication.
+
+A worked example is the [KitzLabs measured shop performance case study](https://kitzlabs.ai/en/cases/website-seo-agent.html).
+It shows before/after laboratory measurements with a small sample and explicitly
+states what those results do not prove. Adapt the method, not the numerical results,
+to your own project.
